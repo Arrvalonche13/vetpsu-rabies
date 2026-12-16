@@ -1,1325 +1,772 @@
 <!DOCTYPE html>
 <html lang="th">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ระบบสำรวจการฉีดวัคซีน คณะสัตวแพทยศาสตร์ ม.อ.</title>
-    <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Vue 3 CDN -->
-    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
-    <!-- Google Identity Services (Sign in with Google) -->
-    <script src="https://accounts.google.com/gsi/client" async defer></script>
-    <!-- FontAwesome Icons -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Google Fonts Prompt -->
-    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        brand: {
-                            50: '#f5f3ff',
-                            100: '#ede9fe',
-                            200: '#ddd6fe',
-                            500: '#8b5cf6',
-                            600: '#7c3aed',
-                            700: '#6d28d9',
-                            800: '#5b21b6',
-                        }
-                    },
-                    fontFamily: {
-                        sans: ['Prompt', 'sans-serif']
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        body { 
-            font-family: 'Prompt', sans-serif; 
-            background: radial-gradient(circle at top right, rgba(237, 233, 254, 0.5), rgba(253, 242, 248, 0.3), rgba(248, 250, 252, 1));
-            background-attachment: fixed;
-        }
-        .modern-glass { 
-            background: rgba(255, 255, 255, 0.85); 
-            backdrop-filter: blur(16px); 
-            border: 1px solid rgba(255, 255, 255, 0.9);
-            box-shadow: 0 10px 30px -5px rgba(124, 58, 237, 0.05), 0 4px 12px -2px rgba(0, 0, 0, 0.03);
-        }
-        .modern-glass-card {
-            background: rgba(255, 255, 255, 0.92);
-            backdrop-filter: blur(20px);
-            border: 1px solid rgba(241, 245, 249, 1);
-            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.03), 0 8px 10px -6px rgba(0, 0, 0, 0.02);
-        }
-        .custom-scrollbar::-webkit-scrollbar { height: 6px; width: 6px; }
-        .custom-scrollbar::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 8px; }
-        .custom-scrollbar::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 8px; }
-        .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ระบบสำรวจการฉีดวัคซีนป้องกันโรคพิษสุนัขบ้า | คณะสัตวแพทยศาสตร์ ม.อ.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/vue/3.4.21/vue.global.prod.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<script>
+  tailwind.config = { theme: { extend: { fontFamily: { sans: ['Prompt', 'sans-serif'] } } } };
+</script>
+<style>
+  :root { --ink:#2e1065; --muted:#6b5b8f; --violet:#7c3aed; --pink:#ec4899; }
+  html, body { font-family: 'Prompt', sans-serif; color: var(--ink); }
+  body {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #5b21b6 0%, #a21caf 48%, #ec4899 100%) fixed;
+  }
+  .blob { position: fixed; border-radius: 9999px; filter: blur(70px); opacity: .55; pointer-events: none; z-index: 0; }
+  .glass {
+    background: rgba(255,255,255,.62);
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    backdrop-filter: blur(20px) saturate(160%);
+    border: 1px solid rgba(255,255,255,.75);
+    box-shadow: 0 10px 40px rgba(76,29,149,.22);
+    border-radius: 1.25rem;
+  }
+  .glass-strong { background: rgba(255,255,255,.86); }
+  .btn { display:inline-flex; align-items:center; justify-content:center; gap:.5rem; padding:.6rem 1.1rem; border-radius:.9rem; font-weight:500; transition:.15s; cursor:pointer; }
+  .btn:focus-visible, .inp:focus-visible, .tab:focus-visible { outline: 3px solid #f0abfc; outline-offset: 2px; }
+  .btn-primary { background: linear-gradient(135deg,#7c3aed,#ec4899); color:#fff; box-shadow:0 6px 18px rgba(168,85,247,.4); }
+  .btn-primary:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-1px); }
+  .btn-ghost { background: rgba(255,255,255,.7); color: var(--violet); border:1px solid rgba(124,58,237,.25); }
+  .btn-ghost:hover:not(:disabled) { background:#fff; }
+  .btn-danger { background:#fee2e2; color:#b91c1c; }
+  .btn:disabled { opacity:.45; cursor:not-allowed; }
+  .inp { width:100%; padding:.6rem .85rem; border-radius:.8rem; border:1px solid rgba(124,58,237,.25); background:rgba(255,255,255,.9); color:var(--ink); }
+  .inp:disabled, .inp[readonly] { background: rgba(243,232,255,.6); color:#5b4a85; }
+  label.lbl { display:block; font-size:.85rem; font-weight:500; margin-bottom:.25rem; color:var(--muted); }
+  .req::after { content:' *'; color:#e11d48; }
+  .tab { padding:.5rem 1rem; border-radius:.8rem; font-weight:500; color:#fff; cursor:pointer; white-space:nowrap; }
+  .tab.on { background:rgba(255,255,255,.92); color:var(--violet); }
+  .tab:not(.on):hover { background:rgba(255,255,255,.2); }
+  .choice { text-align:left; padding:1rem 1.1rem; border-radius:1rem; border:2px solid rgba(124,58,237,.2); background:rgba(255,255,255,.85); transition:.15s; cursor:pointer; }
+  .choice:hover:not(:disabled) { border-color:var(--violet); transform:translateY(-2px); }
+  .choice.sel { border-color:var(--pink); background:linear-gradient(135deg,#f5f3ff,#fdf2f8); box-shadow:0 6px 18px rgba(236,72,153,.25); }
+  .choice:disabled { opacity:.5; cursor:not-allowed; }
+  table.sheet { border-collapse:separate; border-spacing:0; width:100%; font-size:.85rem; }
+  table.sheet th { position:sticky; top:0; background:#ede9fe; color:var(--ink); padding:.5rem; text-align:left; white-space:nowrap; z-index:2; }
+  table.sheet td { padding:0; border-bottom:1px solid rgba(124,58,237,.12); border-right:1px solid rgba(124,58,237,.08); background:rgba(255,255,255,.7); }
+  table.sheet td input, table.sheet td select { width:100%; padding:.45rem .5rem; background:transparent; min-width:90px; }
+  table.sheet td input:focus, table.sheet td select:focus { outline:2px solid var(--violet); background:#fff; }
+  tr.dirty td { background:#fef9c3; }
+  tr.hid td { opacity:.55; }
+  .toast { position:fixed; left:50%; bottom:1.5rem; transform:translateX(-50%); z-index:60; padding:.7rem 1.2rem; border-radius:.9rem; color:#fff; box-shadow:0 8px 24px rgba(0,0,0,.25); }
+  [v-cloak] { display:none; }
+  @media (prefers-reduced-motion: reduce) { * { transition:none !important; animation:none !important; } }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  .spin { animation: spin 1s linear infinite; }
+</style>
 </head>
-<body class="text-slate-700 min-h-screen pb-12 antialiased selection:bg-brand-500 selection:text-white">
-    <div id="app">
-        <!-- Navigation Header -->
-        <header class="modern-glass sticky top-0 z-40 border-b border-slate-200/60 shadow-xs">
-            <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex justify-between items-center">
-                <div class="flex items-center gap-3.5">
-                    <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-brand-600 via-purple-600 to-pink-500 flex items-center justify-center text-white shadow-lg shadow-brand-500/25 ring-4 ring-white">
-                        <i class="fa-solid fa-paw text-xl"></i>
-                    </div>
-                    <div>
-                        <div class="flex items-center gap-2">
-                            <h1 class="font-bold text-slate-900 text-base md:text-lg leading-tight tracking-tight">ระบบสำรวจวัคซีนพิษสุนัขบ้า</h1>
-                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-brand-50 text-brand-700 border border-brand-200">v2.5</span>
-                        </div>
-                        <p class="text-xs text-slate-500 font-medium">คณะสัตวแพทยศาสตร์ มหาวิทยาลัยสงขลานครินทร์</p>
-                    </div>
-                </div>
-                
-                <!-- Status & Navigation Controls -->
-                <div class="flex items-center gap-3">
-                    <!-- Sync Spinner -->
-                    <span v-if="isLoading" class="text-xs text-brand-700 bg-brand-50/80 border border-brand-100 px-3 py-1.5 rounded-xl animate-pulse font-medium flex items-center gap-2">
-                        <i class="fa-solid fa-spinner fa-spin text-brand-600"></i>
-                        <span>กำลังซิงค์...</span>
-                    </span>
-
-                    <!-- Check-in Kiosk Indicator -->
-                    <div v-if="currentUserType === 'checkin'" class="flex items-center gap-2">
-                        <span class="text-xs bg-amber-500 text-white px-3.5 py-1.5 rounded-xl font-bold shadow-sm flex items-center gap-1.5">
-                            <i class="fa-solid fa-qrcode"></i> จุดเช็คอินรับวัคซีน
-                        </span>
-                        <button @click="exitCheckinMode" class="px-3 py-1.5 rounded-xl text-xs bg-slate-100 text-slate-600 hover:bg-slate-200 transition font-semibold">
-                            กลับหน้าหลัก
-                        </button>
-                    </div>
-
-                    <!-- Student Profile Badge -->
-                    <div v-else-if="loggedInStudent && currentUserType === 'student'" class="flex items-center gap-2">
-                        <div class="bg-slate-100/80 border border-slate-200/80 px-3 py-1.5 rounded-2xl flex items-center gap-2">
-                            <div class="w-6 h-6 rounded-full bg-brand-600 text-white flex items-center justify-center text-xs font-bold">
-                                {{ loggedInStudent.name ? loggedInStudent.name.charAt(0) : 'S' }}
-                            </div>
-                            <span class="text-xs text-slate-800 font-semibold">{{ loggedInStudent.name }} (ปี {{ loggedInStudent.year }})</span>
-                        </div>
-                        <button @click="logout" class="px-3 py-1.5 rounded-2xl text-xs bg-rose-50 text-rose-600 hover:bg-rose-100 border border-rose-100 transition font-semibold">
-                            <i class="fa-solid fa-right-from-bracket mr-1"></i> ออกจากระบบ
-                        </button>
-                    </div>
-
-                    <!-- Admin Profile Badge -->
-                    <div v-else-if="currentUserType === 'admin'" class="flex items-center gap-2">
-                        <span class="text-xs bg-emerald-500 text-white px-3.5 py-1.5 rounded-2xl font-bold shadow-sm flex items-center gap-1.5">
-                            <i class="fa-solid fa-shield-halved"></i> {{ adminRole === 'full' ? 'Admin Full Access' : 'Admin Viewer' }}
-                        </span>
-                        <button @click="logout" class="px-3 py-1.5 rounded-2xl text-xs bg-rose-50 text-rose-600 hover:bg-rose-100 border border-rose-100 transition font-semibold">
-                            <i class="fa-solid fa-right-from-bracket mr-1"></i> ออกจากระบบ
-                        </button>
-                    </div>
-
-                    <!-- Admin Guest Button -->
-                    <div v-else class="flex gap-2">
-                        <button @click="openAdminModal" class="px-3.5 py-2 rounded-2xl text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:border-brand-300 hover:text-brand-600 hover:shadow-sm transition flex items-center gap-1.5">
-                            <i class="fa-solid fa-user-shield text-brand-500"></i> เข้าสู่ระบบ Admin
-                        </button>
-                    </div>
-                </div>
-            </div>
-            
-            <!-- Admin View Tabs Sub-header -->
-            <div v-if="currentUserType === 'admin'" class="bg-slate-900 text-white px-4 py-2 border-t border-slate-800">
-                <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <div class="flex gap-1.5">
-                        <button @click="adminView = 'dashboard'" :class="adminView === 'dashboard' ? 'bg-brand-600 text-white font-bold' : 'text-slate-300 hover:bg-slate-800'" class="px-3.5 py-1.5 rounded-xl transition flex items-center gap-1.5">
-                            <i class="fa-solid fa-chart-pie"></i> Dashboard สรุปข้อมูล
-                        </button>
-                        <button v-if="adminRole === 'full'" @click="adminView = 'control'" :class="adminView === 'control' ? 'bg-brand-600 text-white font-bold' : 'text-slate-300 hover:bg-slate-800'" class="px-3.5 py-1.5 rounded-xl transition flex items-center gap-1.5">
-                            <i class="fa-solid fa-sliders"></i> หน้า Control
-                        </button>
-                        <button v-if="adminRole === 'full'" @click="adminView = 'table'" :class="adminView === 'table' ? 'bg-brand-600 text-white font-bold' : 'text-slate-300 hover:bg-slate-800'" class="px-3.5 py-1.5 rounded-xl transition flex items-center gap-1.5">
-                            <i class="fa-solid fa-table-list"></i> แก้ไขข้อมูลรายบุคคล
-                        </button>
-                        <button v-if="adminRole === 'full'" @click="adminView = 'qrcode'" :class="adminView === 'qrcode' ? 'bg-brand-600 text-white font-bold' : 'text-slate-300 hover:bg-slate-800'" class="px-3.5 py-1.5 rounded-xl transition flex items-center gap-1.5">
-                            <i class="fa-solid fa-qrcode"></i> QR Code เช็คอิน
-                        </button>
-                    </div>
-
-                    <div class="flex items-center gap-2">
-                        <span class="text-slate-400 font-medium"><i class="fa-solid fa-calendar-days mr-1 text-brand-400"></i> เลือกปีสำรวจ:</span>
-                        <select v-model="activeYear" @change="saveToStorage" class="px-2.5 py-1 bg-slate-800 border border-slate-700 rounded-lg text-xs font-bold text-white focus:outline-none focus:ring-2 focus:ring-brand-500">
-                            <option v-for="y in availableYears" :key="y" :value="y">พ.ศ. {{ y }}</option>
-                        </select>
-                    </div>
-                </div>
-            </div>
-        </header>
-
-        <!-- Main Content Layout -->
-        <main class="max-w-7xl mx-auto px-4 sm:px-6 mt-8">
-
-            <!-- CHECK-IN KIOSK MODE -->
-            <div v-if="currentUserType === 'checkin'" class="max-w-lg mx-auto my-10">
-                <div class="modern-glass-card p-8 rounded-3xl space-y-6 text-center border-amber-200/80 shadow-2xl relative overflow-hidden">
-                    <div class="absolute -top-12 -right-12 w-32 h-32 bg-amber-400/10 rounded-full blur-2xl"></div>
-                    <div class="w-20 h-20 bg-gradient-to-tr from-amber-400 to-orange-500 text-white rounded-3xl flex items-center justify-center mx-auto text-3xl shadow-lg shadow-amber-500/30">
-                        <i class="fa-solid fa-syringe"></i>
-                    </div>
-                    <div>
-                        <h2 class="text-2xl font-bold text-slate-800">จุดเช็คอินรับวัคซีนอัตโนมัติ</h2>
-                        <p class="text-xs text-slate-500 mt-1.5">กรอกรหัสนักศึกษาเพื่อบันทึกวันรับวัคซีนล่าสุดเป็นวันนี้ ({{ getTodayThaiDate() }})</p>
-                    </div>
-
-                    <div class="space-y-3 text-left">
-                        <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider">รหัสนักศึกษา (10 หลัก)</label>
-                        <div class="flex gap-2">
-                            <input v-model="checkinStudentId" @keyup.enter="processCheckin" type="text" placeholder="กรอกรหัสนักศึกษา..." class="flex-1 p-3.5 rounded-2xl border border-slate-200 focus:ring-2 focus:ring-amber-500 focus:border-amber-500 text-base font-mono font-bold bg-slate-50/50">
-                            <button @click="processCheckin" class="px-6 py-3.5 bg-gradient-to-r from-amber-500 to-orange-500 text-white font-bold rounded-2xl hover:opacity-95 transition shadow-lg shadow-amber-500/25 text-sm active:scale-95">
-                                เช็คอิน
-                            </button>
-                        </div>
-                    </div>
-
-                    <div v-if="checkinMessage" class="p-4 rounded-2xl text-sm font-semibold transition-all shadow-sm" :class="checkinSuccess ? 'bg-emerald-50 text-emerald-800 border border-emerald-200' : 'bg-rose-50 text-rose-800 border border-rose-200'">
-                        <i :class="checkinSuccess ? 'fa-solid fa-circle-check text-emerald-600' : 'fa-solid fa-circle-xmark text-rose-600'" class="mr-2 text-base"></i>
-                        {{ checkinMessage }}
-                    </div>
-                </div>
-            </div>
-
-            <!-- 1. LANDING PAGE / GOOGLE WORKSPACE & STUDENT ID + HN LOGIN -->
-            <div v-else-if="currentUserType === 'guest'" class="max-w-md mx-auto my-12">
-                <div class="modern-glass-card p-8 rounded-3xl text-center space-y-6 relative overflow-hidden">
-                    <div class="w-16 h-16 bg-gradient-to-tr from-brand-600 to-pink-500 text-white rounded-3xl flex items-center justify-center mx-auto text-2xl shadow-xl shadow-brand-500/20 ring-4 ring-purple-50">
-                        <i class="fa-solid fa-graduation-cap"></i>
-                    </div>
-                    <div>
-                        <h2 class="text-2xl font-bold text-slate-900 tracking-tight">เข้าสู่ระบบนักศึกษา</h2>
-                        <p class="text-xs text-slate-500 mt-1">ยืนยันตัวตนด้วย Google หรือ รหัสนักศึกษา + เลข HN</p>
-                    </div>
-
-                    <!-- Option 1: Google Workspace Button -->
-                    <div class="space-y-3 py-1 flex flex-col items-center">
-                        <div id="googleBtnContainer" class="flex justify-center min-h-[44px] w-full"></div>
-                    </div>
-
-                    <!-- Divider -->
-                    <div class="relative flex py-1 items-center">
-                        <div class="flex-grow border-t border-slate-200"></div>
-                        <span class="flex-shrink mx-4 text-xs font-semibold text-slate-400">หรือล็อกอินด้วยข้อมูลสถาบัน</span>
-                        <div class="flex-grow border-t border-slate-200"></div>
-                    </div>
-
-                    <!-- Option 2: Student ID + HN Login Form -->
-                    <div class="space-y-3.5 text-left">
-                        <div>
-                            <label class="block text-xs font-bold text-slate-600 mb-1">1. รหัสนักศึกษา (10 หลัก)</label>
-                            <input v-model="studentLoginInput.id" type="text" placeholder="เช่น 6811710xxx" class="w-full p-3 rounded-2xl border border-slate-200 text-sm font-mono focus:ring-2 focus:ring-brand-500 focus:outline-none">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold text-slate-600 mb-1">
-                                2. เลข HN โรงพยาบาลสงขลานครินทร์
-                            </label>
-                            <input v-model="studentLoginInput.hn" type="text" placeholder="เช่น 153-91-76 (ชั้นปี 1 ที่ยังไม่มี HN สามารถเว้นว่างได้)" @keyup.enter="loginWithStudentIdAndHn" class="w-full p-3 rounded-2xl border border-slate-200 text-sm font-mono focus:ring-2 focus:ring-brand-500 focus:outline-none">
-                            <p class="text-[11px] text-amber-700 mt-1 font-medium"><i class="fa-solid fa-lightbulb mr-1"></i> นักศึกษาชั้นปีที่ 1 หากยังไม่เคยระบุ HN สามารถเว้นว่างได้</p>
-                        </div>
-                        <button @click="loginWithStudentIdAndHn" class="w-full py-3.5 bg-brand-600 hover:bg-brand-700 text-white font-bold rounded-2xl transition shadow-md shadow-brand-500/20 text-xs active:scale-95 flex items-center justify-center gap-2">
-                            <i class="fa-solid fa-right-to-bracket"></i> เข้าสู่ระบบ
-                        </button>
-                    </div>
-
-                    <!-- Error Alert -->
-                    <p v-if="loginError" class="text-xs text-rose-500 font-medium bg-rose-50 p-3 rounded-xl border border-rose-100 text-left"><i class="fa-solid fa-circle-exclamation mr-1"></i> {{ loginError }}</p>
-                </div>
-            </div>
-
-            <!-- 2. STUDENT PERSONAL SURVEY PORTAL -->
-            <div v-else-if="currentUserType === 'student' && loggedInStudent" class="space-y-6">
-                <!-- Status Banner -->
-                <div v-if="!currentControl.isSurveyOpen" class="p-4 rounded-2xl bg-amber-50/90 border border-amber-200 text-amber-900 flex items-center gap-3 text-sm shadow-sm backdrop-blur-md">
-                    <i class="fa-solid fa-lock text-amber-600 text-xl"></i>
-                    <div>
-                        <span class="font-bold">ระบบปิดรับการสำรวจสำหรับปี {{ activeYear }}</span> — ท่านสามารถอัปเดตข้อมูลส่วนตัวได้ แต่ไม่สามารถเปลี่ยนความประสงค์รับวัคซีนได้ในขณะนี้
-                    </div>
-                </div>
-
-                <!-- Form Card -->
-                <div class="modern-glass-card p-6 sm:p-8 rounded-3xl max-w-4xl mx-auto space-y-6">
-                    <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 border-b border-slate-100 pb-5">
-                        <div class="flex items-center gap-3.5">
-                            <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-brand-500 to-purple-600 text-white font-bold flex items-center justify-center text-lg shadow-md shadow-brand-500/20">
-                                {{ loggedInStudent.name ? loggedInStudent.name.charAt(0) : 'S' }}
-                            </div>
-                            <div>
-                                <div class="flex items-center gap-2">
-                                    <h3 class="text-2xl font-bold text-slate-900 tracking-tight">{{ loggedInStudent.name }}</h3>
-                                    <span class="px-3 py-0.5 bg-brand-50 text-brand-700 font-bold rounded-full text-xs border border-brand-200">ชั้นปีที่ {{ loggedInStudent.year }}</span>
-                                </div>
-                                <p class="text-xs text-slate-500 mt-0.5 font-medium">รหัสนักศึกษา: <span class="font-mono font-bold text-slate-700">{{ loggedInStudent.id }}</span></p>
-                            </div>
-                        </div>
-
-                        <div class="flex items-center gap-2.5">
-                            <!-- Display Active Survey Year Only (Read-only for Student) -->
-                            <div class="flex items-center gap-1.5 bg-slate-100 px-3.5 py-1.5 rounded-xl border border-slate-200">
-                                <span class="text-xs font-semibold text-slate-600"><i class="fa-solid fa-calendar-days text-brand-500 mr-1"></i> ปีสำรวจ:</span>
-                                <span class="text-xs font-bold text-brand-700">พ.ศ. {{ activeYear }}</span>
-                            </div>
-
-                            <button @click="isEditing = !isEditing" class="px-4 py-2 text-xs font-bold rounded-xl transition flex items-center gap-2 shadow-sm" :class="isEditing ? 'bg-emerald-600 text-white hover:bg-emerald-700' : 'bg-slate-100 text-slate-700 hover:bg-slate-200'">
-                                <i :class="isEditing ? 'fa-solid fa-check' : 'fa-solid fa-pen-to-square'"></i> {{ isEditing ? 'บันทึกข้อมูล' : 'แก้ไขข้อมูลส่วนตัว' }}
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- 12 Form Fields Grid -->
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
-                        <div class="bg-slate-50/60 p-3.5 rounded-2xl border border-slate-100">
-                            <label class="block text-xs font-bold text-slate-500 mb-1">1. ชื่อ-นามสกุล</label>
-                            <input v-if="isEditing" v-model="loggedInStudent.name" @change="saveToStorage" type="text" class="w-full p-2.5 rounded-xl border border-slate-200 text-sm font-medium focus:ring-2 focus:ring-brand-500 focus:outline-none">
-                            <div v-else class="font-semibold text-slate-800">{{ loggedInStudent.name || '-' }}</div>
-                        </div>
-
-                        <div class="bg-slate-50/60 p-3.5 rounded-2xl border border-slate-100">
-                            <label class="block text-xs font-bold text-slate-500 mb-1">2. รหัสนักศึกษา</label>
-                            <div class="font-mono font-bold text-slate-800">{{ loggedInStudent.id }}</div>
-                        </div>
-
-                        <div class="bg-slate-50/60 p-3.5 rounded-2xl border border-slate-100">
-                            <label class="block text-xs font-bold text-slate-500 mb-1">3. ชั้นปี</label>
-                            <select v-if="isEditing" v-model.number="loggedInStudent.year" @change="saveToStorage" class="w-full p-2.5 rounded-xl border border-slate-200 text-sm font-medium focus:ring-2 focus:ring-brand-500">
-                                <option v-for="y in 6" :key="y" :value="y">ชั้นปีที่ {{ y }}</option>
-                            </select>
-                            <div v-else class="font-semibold text-slate-800">ชั้นปีที่ {{ loggedInStudent.year }}</div>
-                        </div>
-
-                        <div class="bg-slate-50/60 p-3.5 rounded-2xl border border-slate-100">
-                            <label class="block text-xs font-bold text-slate-500 mb-1">4. ชื่อเล่น <span class="text-rose-500">*</span></label>
-                            <input v-if="isEditing" v-model="loggedInStudent.nickname" @change="saveToStorage" type="text" placeholder="ระบุชื่อเล่น" class="w-full p-2.5 rounded-xl border border-slate-200 text-sm font-medium focus:ring-2 focus:ring-brand-500">
-                            <div v-else class="font-semibold text-slate-800">{{ loggedInStudent.nickname || 'ยังไม่ได้ระบุ' }}</div>
-                        </div>
-
-                        <div class="bg-slate-50/60 p-3.5 rounded-2xl border border-slate-100">
-                            <label class="block text-xs font-bold text-slate-500 mb-1">5. เลข HN โรงพยาบาลสงขลานครินทร์ <span class="text-rose-500">*</span></label>
-                            <input v-if="isEditing" v-model="loggedInStudent.hn" @change="saveToStorage" type="text" placeholder="เช่น 153-91-76" class="w-full p-2.5 rounded-xl border border-slate-200 text-sm font-mono focus:ring-2 focus:ring-brand-500">
-                            <div v-else class="font-mono font-semibold text-slate-800">{{ loggedInStudent.hn || 'ยังไม่ได้ระบุ' }}</div>
-                        </div>
-
-                        <div class="md:col-span-2 bg-brand-50/40 p-4 rounded-2xl border border-brand-100/80">
-                            <label class="block text-xs font-bold text-brand-900 mb-2">6. สิทธิ์การรักษาทางสุขภาพที่ท่านมี <span class="text-rose-500">*</span></label>
-                            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                                <label class="flex items-center gap-2 cursor-pointer bg-white p-3 rounded-xl border border-brand-100 shadow-xs hover:border-brand-300 transition">
-                                    <input type="radio" value="6.1 สวัสดิการข้าราชการ" v-model="loggedInStudent.privilege" @change="saveToStorage" :disabled="!isEditing" class="text-brand-600 focus:ring-brand-500">
-                                    <span class="text-xs font-semibold text-slate-700">6.1 สวัสดิการข้าราชการ</span>
-                                </label>
-                                <label class="flex items-center gap-2 cursor-pointer bg-white p-3 rounded-xl border border-brand-100 shadow-xs hover:border-brand-300 transition">
-                                    <input type="radio" value="6.2 สิทธิ์บัตรทอง" v-model="loggedInStudent.privilege" @change="saveToStorage" :disabled="!isEditing" class="text-brand-600 focus:ring-brand-500">
-                                    <span class="text-xs font-semibold text-slate-700">6.2 สิทธิ์บัตรทอง</span>
-                                </label>
-                                <label class="flex items-center gap-2 cursor-pointer bg-white p-3 rounded-xl border border-brand-100 shadow-xs hover:border-brand-300 transition">
-                                    <input type="radio" value="6.3 ประกันสุขภาพส่วนบุคคล" v-model="loggedInStudent.privilege" @change="saveToStorage" :disabled="!isEditing" class="text-brand-600 focus:ring-brand-500">
-                                    <span class="text-xs font-semibold text-slate-700">6.3 ประกันสุขภาพส่วนบุคคล</span>
-                                </label>
-                            </div>
-                            <div v-if="loggedInStudent.privilege === '6.2 สิทธิ์บัตรทอง'" class="mt-3">
-                                <input v-if="isEditing" v-model="loggedInStudent.privilegeHospital" @change="saveToStorage" type="text" placeholder="โปรดระบุ โรงพยาบาลต้นสิทธิ์บัตรทอง" class="w-full p-2.5 rounded-xl border border-brand-200 text-sm font-medium">
-                                <p v-else class="text-xs text-brand-800 font-semibold mt-1"><i class="fa-solid fa-hospital mr-1"></i> โรงพยาบาลต้นสิทธิ์: {{ loggedInStudent.privilegeHospital || 'ยังไม่ได้ระบุ' }}</p>
-                            </div>
-                        </div>
-
-                        <!-- 7. Last Vaccine Date with Note -->
-                        <div class="bg-slate-50/60 p-3.5 rounded-2xl border border-slate-100 md:col-span-2">
-                            <label class="block text-xs font-bold text-slate-500 mb-1">7. รับวัคซีนเข็มล่าสุดเมื่อวันที่ <span class="text-rose-500">*</span></label>
-                            <input v-if="isEditing" v-model="loggedInStudent.lastVaccineDate" @change="saveToStorage" type="text" placeholder="เช่น 9-เม.ย.-68" class="w-full p-2.5 rounded-xl border border-slate-200 text-sm font-medium focus:ring-2 focus:ring-brand-500">
-                            <div v-else class="font-bold text-brand-700 text-base mb-1">{{ loggedInStudent.lastVaccineDate || 'ยังไม่ได้ระบุ' }}</div>
-                            
-                            <!-- Note Box -->
-                            <div class="mt-2 text-xs text-slate-600 bg-amber-50/90 p-3 rounded-xl border border-amber-200/80 leading-relaxed">
-                                <p class="font-bold text-amber-900 mb-1 flex items-center gap-1.5">
-                                    <i class="fa-solid fa-circle-info text-amber-600"></i> หมายเหตุรูปแบบการกรอกวันที่:
-                                </p>
-                                <ul class="list-disc list-inside space-y-1 text-[11px] text-slate-700 pl-1">
-                                    <li><b>รูปแบบการกรอก:</b> <code class="font-mono font-bold text-brand-700 bg-white px-1.5 py-0.5 rounded border border-slate-200">วัน-เดือนแบบย่อ-เลขปีพ.ศ.2ตัวท้าย</code> (เช่น 9-เม.ย.-68)</li>
-                                    <li>หากจำ<b>วันที่</b>ไม่ได้ ให้ระบุเป็นวันที่ <b>1</b></li>
-                                    <li>กรณีจำ<b>เดือน</b>ไม่ได้ ให้ใส่เดือน <b>มกราคม (ม.ค.)</b></li>
-                                    <li>กรณีจำ<b>ปี</b>ไม่ได้ ให้ใส่ <b>67</b> <span class="text-rose-600 font-semibold">(กรณีเกินเวลา 1 ปี ขึ้นไป ต้องเลือกสร้างภูมิใหม่ 3 เข็ม) เท่านั้น</span></li>
-                                </ul>
-                            </div>
-                        </div>
-
-                        <div class="bg-slate-50/60 p-3.5 rounded-2xl border border-slate-100">
-                            <label class="block text-xs font-bold text-slate-500 mb-1">8. รูปแบบการรับวัคซีนเดิม <span class="text-rose-500">*</span></label>
-                            <select v-if="isEditing" v-model="loggedInStudent.vaccineType" @change="saveToStorage" class="w-full p-2.5 rounded-xl border border-slate-200 text-sm font-medium">
-                                <option value="">-- โปรดเลือก --</option>
-                                <option value="สร้างภูมิ 3 เข็ม">สร้างภูมิ 3 เข็ม</option>
-                                <option value="กระตุ้นภูมิ 1 เข็ม">กระตุ้นภูมิ 1 เข็ม</option>
-                            </select>
-                            <div v-else class="font-semibold text-slate-800">{{ loggedInStudent.vaccineType || 'ยังไม่ได้ระบุ' }}</div>
-                        </div>
-
-                        <div class="bg-slate-50/60 p-3.5 rounded-2xl border border-slate-100">
-                            <label class="block text-xs font-bold text-slate-500 mb-1">9. อาการแพ้อาหาร</label>
-                            <input v-if="isEditing" v-model="loggedInStudent.foodAllergy" @change="saveToStorage" type="text" placeholder="ไม่มี หรือระบุ" class="w-full p-2.5 rounded-xl border border-slate-200 text-sm">
-                            <div v-else class="font-semibold" :class="loggedInStudent.foodAllergy && loggedInStudent.foodAllergy !== '-' ? 'text-amber-600 font-bold' : 'text-slate-800'">
-                                {{ loggedInStudent.foodAllergy || 'ไม่มี' }}
-                            </div>
-                        </div>
-
-                        <div class="bg-slate-50/60 p-3.5 rounded-2xl border border-slate-100">
-                            <label class="block text-xs font-bold text-slate-500 mb-1">10. อาการแพ้ยา</label>
-                            <input v-if="isEditing" v-model="loggedInStudent.drugAllergy" @change="saveToStorage" type="text" placeholder="ไม่มี หรือระบุ" class="w-full p-2.5 rounded-xl border border-slate-200 text-sm">
-                            <div v-else class="font-semibold" :class="loggedInStudent.drugAllergy && loggedInStudent.drugAllergy !== '-' ? 'text-rose-600 font-bold' : 'text-slate-800'">
-                                {{ loggedInStudent.drugAllergy || 'ไม่มี' }}
-                            </div>
-                        </div>
-
-                        <div class="bg-slate-50/60 p-3.5 rounded-2xl border border-slate-100">
-                            <label class="block text-xs font-bold text-slate-500 mb-1">11. โรคประจำตัว (ถ้ามี)</label>
-                            <input v-if="isEditing" v-model="loggedInStudent.chronicDisease" @change="saveToStorage" type="text" placeholder="ไม่มี หรือระบุ" class="w-full p-2.5 rounded-xl border border-slate-200 text-sm">
-                            <div v-else class="font-semibold text-slate-800">{{ loggedInStudent.chronicDisease || 'ไม่มี' }}</div>
-                        </div>
-
-                        <div class="bg-slate-50/60 p-3.5 rounded-2xl border border-slate-100 md:col-span-2">
-                            <label class="block text-xs font-bold text-slate-500 mb-1">12. เบอร์โทรศัพท์ <span class="text-rose-500">*</span></label>
-                            <input v-if="isEditing" v-model="loggedInStudent.phone" @change="saveToStorage" type="text" placeholder="เช่น 0812345678" class="w-full p-2.5 rounded-xl border border-slate-200 text-sm font-mono">
-                            <div v-else class="font-mono font-semibold text-slate-800">{{ loggedInStudent.phone || 'ยังไม่ได้ระบุ' }}</div>
-                        </div>
-                    </div>
-
-                    <!-- Modern Interactive Decision Cards -->
-                    <div class="mt-8 pt-6 border-t border-slate-100 bg-gradient-to-r from-purple-50/50 via-pink-50/30 to-brand-50/50 p-6 rounded-3xl border border-purple-100/60 shadow-xs">
-                        <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-                            <div>
-                                <h4 class="font-bold text-slate-900 text-lg flex items-center gap-2">
-                                    <i class="fa-solid fa-syringe text-brand-600"></i> ประสงค์ฉีดวัคซีนประจำปี {{ activeYear }}
-                                </h4>
-                                <p class="text-xs text-slate-500 mt-1">
-                                    <span v-if="!isFormComplete" class="text-rose-500 font-semibold"><i class="fa-solid fa-triangle-exclamation mr-1"></i> กรุณากรอกข้อมูลส่วนตัวทั้ง 12 หัวข้อให้ครบถ้วนก่อนเลือกความประสงค์</span>
-                                    <span v-else-if="!currentControl.isSurveyOpen" class="text-amber-600 font-semibold"><i class="fa-solid fa-lock mr-1"></i> ระบบสำรวจปิดอยู่โดยผู้ดูแลระบบ</span>
-                                    <span v-else class="text-emerald-600 font-semibold"><i class="fa-solid fa-circle-check mr-1"></i> ข้อมูลครบถ้วนแล้ว สามารถเลือกความประสงค์ได้</span>
-                                </p>
-                            </div>
-
-                            <div class="flex flex-wrap items-center gap-2.5 w-full md:w-auto">
-                                <button @click="confirmVaccine(true, '1 เข็ม')" 
-                                        :disabled="!canChooseVaccine"
-                                        :class="currentStudentSurvey.vaccineChoice === true && currentStudentSurvey.doseType === '1 เข็ม' ? 'bg-emerald-600 text-white shadow-lg shadow-emerald-500/25 ring-2 ring-emerald-600' : 'bg-white text-emerald-700 border border-emerald-200 hover:border-emerald-400 hover:bg-emerald-50/50'"
-                                        class="flex-1 md:flex-none px-4 py-3 rounded-2xl text-xs font-bold transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2 shadow-xs active:scale-95">
-                                    <i class="fa-solid fa-circle-check"></i> ใช่ (กระตุ้น 1 เข็ม)
-                                </button>
-
-                                <button @click="confirmVaccine(true, '3 เข็ม')" 
-                                        :disabled="!canChooseVaccine"
-                                        :class="currentStudentSurvey.vaccineChoice === true && currentStudentSurvey.doseType === '3 เข็ม' ? 'bg-brand-600 text-white shadow-lg shadow-brand-500/25 ring-2 ring-brand-600' : 'bg-white text-brand-700 border border-brand-200 hover:border-brand-400 hover:bg-brand-50/50'"
-                                        class="flex-1 md:flex-none px-4 py-3 rounded-2xl text-xs font-bold transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2 shadow-xs active:scale-95">
-                                    <i class="fa-solid fa-circle-check"></i> ใช่ (สร้างภูมิ 3 เข็ม)
-                                </button>
-
-                                <button @click="confirmVaccine(false, '')" 
-                                        :disabled="!canChooseVaccine"
-                                        :class="currentStudentSurvey.vaccineChoice === false ? 'bg-rose-600 text-white shadow-lg shadow-rose-500/25 ring-2 ring-rose-600' : 'bg-white text-rose-700 border border-rose-200 hover:border-rose-400 hover:bg-rose-50/50'"
-                                        class="flex-1 md:flex-none px-4 py-3 rounded-2xl text-xs font-bold transition-all duration-200 disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2 shadow-xs active:scale-95">
-                                    <i class="fa-solid fa-circle-xmark"></i> ไม่ประสงค์ฉีด
-                                </button>
-                            </div>
-                        </div>
-                        
-                        <div v-if="currentStudentSurvey.vaccineChoice !== null" class="mt-4 pt-3.5 border-t border-slate-200/60 flex flex-col sm:flex-row justify-between items-center text-xs gap-2">
-                            <span class="font-bold" :class="currentStudentSurvey.vaccineChoice ? 'text-emerald-700' : 'text-rose-700'">
-                                สถานะปัจจุบัน: {{ currentStudentSurvey.vaccineChoice ? `✓ ประสงค์รับวัคซีนแบบ (${currentStudentSurvey.doseType})` : '✗ ไม่ประสงค์รับวัคซีน' }}
-                            </span>
-                            <span class="text-slate-500 font-mono text-xs">
-                                <i class="fa-regular fa-clock mr-1"></i> บันทึกเมื่อ: {{ currentStudentSurvey.timestamp || 'ยังไม่ได้บันทึก' }}
-                            </span>
-                        </div>
-                    </div>
-                </div>
-            </div>
-
-            <!-- 3. ADMIN PORTAL -->
-            <div v-else-if="currentUserType === 'admin'" class="space-y-6">
-
-                <!-- 3.1 DASHBOARD -->
-                <div v-if="adminView === 'dashboard'" class="space-y-6">
-                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-                        <div>
-                            <h2 class="text-2xl font-bold text-slate-900 tracking-tight">Dashboard สรุปการฉีดวัคซีน (ปี {{ activeYear }})</h2>
-                            <p class="text-xs text-slate-500">ภาพรวมสรุปจำนวนวัคซีนแยกตามชั้นปี คณะสัตวแพทยศาสตร์ ม.อ.</p>
-                        </div>
-                        <div class="flex gap-2">
-                            <span class="px-3.5 py-1.5 bg-slate-100 text-slate-700 rounded-xl text-xs font-bold border border-slate-200">
-                                นักศึกษาทั้งหมด {{ overallDashboardStats.totalStudents }} คน
-                            </span>
-                            <span class="px-3.5 py-1.5 bg-brand-50 text-brand-700 rounded-xl text-xs font-bold border border-brand-200">
-                                วัคซีนต้องใช้รวม {{ overallDashboardStats.totalVaccines }} โดส
-                            </span>
-                        </div>
-                    </div>
-
-                    <!-- KPI Cards Grid (5 Cards layout) -->
-                    <div class="grid grid-cols-2 md:grid-cols-5 gap-3.5">
-                        <div class="modern-glass-card p-4 rounded-3xl space-y-1.5 border-slate-200/80">
-                            <div class="w-8 h-8 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center text-sm font-bold">
-                                <i class="fa-solid fa-users"></i>
-                            </div>
-                            <p class="text-xs font-semibold text-slate-500">นักศึกษาทั้งหมด</p>
-                            <h3 class="text-xl font-bold text-slate-900">{{ overallDashboardStats.totalStudents }} <span class="text-xs font-normal text-slate-500">คน</span></h3>
-                        </div>
-
-                        <div class="modern-glass-card p-4 rounded-3xl space-y-1.5 border-emerald-100">
-                            <div class="w-8 h-8 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-sm font-bold">
-                                <i class="fa-solid fa-user-check"></i>
-                            </div>
-                            <p class="text-xs font-semibold text-emerald-600">ประสงค์ฉีดวัคซีน</p>
-                            <h3 class="text-xl font-bold text-emerald-700">{{ overallDashboardStats.totalVaccineUsers }} <span class="text-xs font-normal text-emerald-600">คน ({{ overallDashboardStats.percentVaccinated }}%)</span></h3>
-                        </div>
-
-                        <!-- NEW: KPI Card สำหรับผู้ไม่ประสงค์ฉีด -->
-                        <div class="modern-glass-card p-4 rounded-3xl space-y-1.5 border-rose-100">
-                            <div class="w-8 h-8 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center text-sm font-bold">
-                                <i class="fa-solid fa-user-xmark"></i>
-                            </div>
-                            <p class="text-xs font-semibold text-rose-600">ไม่ประสงค์ฉีด</p>
-                            <h3 class="text-xl font-bold text-rose-700">{{ overallDashboardStats.totalNoVaxUsers }} <span class="text-xs font-normal text-rose-600">คน ({{ overallDashboardStats.percentNoVax }}%)</span></h3>
-                        </div>
-
-                        <div class="modern-glass-card p-4 rounded-3xl space-y-1.5 border-purple-100">
-                            <div class="w-8 h-8 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center text-sm font-bold">
-                                <i class="fa-solid fa-syringe"></i>
-                            </div>
-                            <p class="text-xs font-semibold text-purple-600">ฉีดกระตุ้น 1 เข็ม</p>
-                            <h3 class="text-xl font-bold text-purple-700">{{ overallDashboardStats.total1Dose }} <span class="text-xs font-normal text-purple-600">คน</span></h3>
-                        </div>
-
-                        <div class="modern-glass-card p-4 rounded-3xl space-y-1.5 border-pink-100">
-                            <div class="w-8 h-8 rounded-2xl bg-pink-50 text-pink-600 flex items-center justify-center text-sm font-bold">
-                                <i class="fa-solid fa-vial"></i>
-                            </div>
-                            <p class="text-xs font-semibold text-pink-600">ฉีดสร้างภูมิ 3 เข็ม</p>
-                            <h3 class="text-xl font-bold text-pink-700">{{ overallDashboardStats.total3Dose }} <span class="text-xs font-normal text-pink-600">คน</span></h3>
-                        </div>
-                    </div>
-
-                    <!-- Summary Table Card -->
-                    <div class="modern-glass-card rounded-3xl overflow-hidden shadow-sm">
-                        <div class="p-4 sm:p-5 border-b border-slate-100 font-bold text-slate-800 flex justify-between items-center bg-slate-50/50">
-                            <span class="flex items-center gap-2"><i class="fa-solid fa-chart-column text-brand-600"></i> สรุปข้อมูลแยกตามชั้นปี (ไม่รวม Row ที่ถูกซ่อน)</span>
-                        </div>
-                        <div class="overflow-x-auto custom-scrollbar">
-                            <table class="w-full text-left text-xs sm:text-sm">
-                                <thead class="bg-slate-100/70 text-slate-700 font-bold border-b border-slate-200/80">
-                                    <tr>
-                                        <th class="p-3.5">ชั้นปี</th>
-                                        <th class="p-3.5 text-center">นักศึกษาทั้งชั้นปี (คน)</th>
-                                        <th class="p-3.5 text-center">ประสงค์เข้าฉีด (คน)</th>
-                                        <th class="p-3.5 text-center text-rose-600">ไม่ประสงค์ฉีด (คน)</th>
-                                        <th class="p-3.5 text-center">สัดส่วนฉีด (%)</th>
-                                        <th class="p-3.5 text-center">ฉีด 1 เข็ม (คน)</th>
-                                        <th class="p-3.5 text-center">ฉีด 3 เข็ม (คน)</th>
-                                        <th class="p-3.5 text-center bg-brand-50 text-brand-900 font-bold">จำนวนวัคซีนที่ต้องใช้ (โดส)</th>
-                                    </tr>
-                                </thead>
-                                <tbody class="divide-y divide-slate-100">
-                                    <tr v-for="s in yearDashboardStats" :key="s.year" class="hover:bg-slate-50/80 transition">
-                                        <td class="p-3.5 font-bold text-slate-900">ชั้นปีที่ {{ s.year }}</td>
-                                        <td class="p-3.5 text-center font-mono font-medium text-slate-700">{{ s.totalStudents }}</td>
-                                        <td class="p-3.5 text-center font-mono font-bold text-emerald-600">{{ s.vaxCount }}</td>
-                                        <td class="p-3.5 text-center font-mono font-bold text-rose-600">{{ s.noVaxCount }}</td>
-                                        <td class="p-3.5 text-center font-mono">
-                                            <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-bold text-xs border border-emerald-100">{{ s.percent }}%</span>
-                                        </td>
-                                        <td class="p-3.5 text-center font-mono text-purple-600 font-bold">{{ s.count1Dose }}</td>
-                                        <td class="p-3.5 text-center font-mono text-pink-600 font-bold">{{ s.count3Dose }}</td>
-                                        <td class="p-3.5 text-center font-mono font-bold text-brand-900 bg-brand-50/40">{{ s.vaccinesNeeded }}</td>
-                                    </tr>
-                                </tbody>
-                                <tfoot class="bg-slate-100/90 font-bold border-t border-slate-200">
-                                    <tr>
-                                        <td class="p-3.5 text-slate-900">รวมทั้งสิ้น</td>
-                                        <td class="p-3.5 text-center font-mono text-slate-900">{{ overallDashboardStats.totalStudents }}</td>
-                                        <td class="p-3.5 text-center font-mono text-emerald-700">{{ overallDashboardStats.totalVaccineUsers }}</td>
-                                        <td class="p-3.5 text-center font-mono text-rose-700">{{ overallDashboardStats.totalNoVaxUsers }}</td>
-                                        <td class="p-3.5 text-center font-mono text-emerald-700">{{ overallDashboardStats.percentVaccinated }}%</td>
-                                        <td class="p-3.5 text-center font-mono text-purple-700">{{ overallDashboardStats.total1Dose }}</td>
-                                        <td class="p-3.5 text-center font-mono text-pink-700">{{ overallDashboardStats.total3Dose }}</td>
-                                        <td class="p-3.5 text-center font-mono text-brand-900 bg-brand-100/80">{{ overallDashboardStats.totalVaccines }}</td>
-                                    </tr>
-                                </tfoot>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 3.2 CONTROL PANEL -->
-                <div v-else-if="adminView === 'control' && adminRole === 'full'" class="space-y-6 max-w-2xl mx-auto">
-                    <div class="modern-glass-card p-8 rounded-3xl space-y-6">
-                        <div>
-                            <h2 class="text-xl font-bold text-slate-900 flex items-center gap-2">
-                                <i class="fa-solid fa-sliders text-brand-600"></i> หน้า Control เปิด-ปิดการสำรวจ
-                            </h2>
-                            <p class="text-xs text-slate-500 mt-1">กำหนดปีการศึกษาและควบคุมการเปิดรับข้อมูลจากนักศึกษา</p>
-                        </div>
-
-                        <div class="space-y-3">
-                            <label class="block text-xs font-bold text-slate-600 uppercase tracking-wider">เปิดสำรวจปีการศึกษาใหม่</label>
-                            <div class="flex gap-2">
-                                <input v-model="newYearInput" type="text" placeholder="ระบุ พ.ศ. เช่น 2569" class="flex-1 p-3 rounded-2xl border border-slate-200 text-sm font-mono font-bold focus:ring-2 focus:ring-brand-500">
-                                <button @click="addSurveyYear" class="px-5 py-3 bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold rounded-2xl transition shadow-md shadow-brand-500/20">
-                                    <i class="fa-solid fa-plus mr-1"></i> เพิ่มปีสำรวจ
-                                </button>
-                            </div>
-                        </div>
-
-                        <div class="p-5 rounded-2xl border flex items-center justify-between" :class="currentControl.isSurveyOpen ? 'bg-emerald-50/80 border-emerald-200' : 'bg-rose-50/80 border-rose-200'">
-                            <div>
-                                <h4 class="font-bold text-sm" :class="currentControl.isSurveyOpen ? 'text-emerald-900' : 'text-rose-900'">
-                                    สถานะการสำรวจปี {{ activeYear }}: {{ currentControl.isSurveyOpen ? 'เปิดรับข้อมูล' : 'ปิดรับข้อมูล' }}
-                                </h4>
-                                <p class="text-xs text-slate-500 mt-0.5">
-                                    {{ currentControl.isSurveyOpen ? 'นักศึกษาสามารถเลือกความประสงค์ได้' : 'ไม่อนุญาตให้นักศึกษาเปลี่ยนความประสงค์' }}
-                                </p>
-                            </div>
-                            <button @click="toggleSurveyOpenStatus" class="px-5 py-2.5 rounded-xl text-xs font-bold transition shadow-sm" :class="currentControl.isSurveyOpen ? 'bg-rose-600 hover:bg-rose-700 text-white' : 'bg-emerald-600 hover:bg-emerald-700 text-white'">
-                                {{ currentControl.isSurveyOpen ? 'ปิดการสำรวจ' : 'เปิดการสำรวจ' }}
-                            </button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 3.3 ADMIN DATA TABLE VIEW -->
-                <div v-else-if="adminView === 'table' && adminRole === 'full'" class="space-y-4">
-                    <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-                        <div>
-                            <h2 class="text-xl font-bold text-slate-900">แก้ไขข้อมูลรายบุคคล (ปี {{ activeYear }})</h2>
-                            <p class="text-xs text-slate-500 mt-0.5"><i class="fa-solid fa-paste text-brand-500 mr-1"></i> รองรับการคัดลอกจาก Excel มาวาง (Ctrl+V) ได้ในครั้งเดียว</p>
-                        </div>
-
-                        <div>
-                            <button @click="addNewRowAtEnd" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-2xl transition shadow-md shadow-emerald-600/20 flex items-center gap-1.5 active:scale-95">
-                                <i class="fa-solid fa-plus"></i> เพิ่มแถวใหม่ (แถวเปล่า)
-                            </button>
-                        </div>
-                    </div>
-
-                    <!-- Filters Bar -->
-                    <div class="flex flex-wrap gap-2 text-xs bg-white p-3.5 rounded-2xl border border-slate-200 shadow-xs">
-                        <select v-model="filterYear" class="p-2 rounded-xl border border-slate-200 font-medium focus:ring-2 focus:ring-brand-500">
-                            <option value="all">ทุกชั้นปี (1-6)</option>
-                            <option v-for="y in 6" :key="y" :value="y">ชั้นปีที่ {{ y }}</option>
-                        </select>
-
-                        <select v-model="filterChoice" class="p-2 rounded-xl border border-slate-200 font-medium focus:ring-2 focus:ring-brand-500">
-                            <option value="all">ความประสงค์ทั้งหมด</option>
-                            <option value="yes">ประสงค์ฉีด (ใช่)</option>
-                            <option value="no">ไม่ประสงค์ฉีด (ไม่)</option>
-                            <option value="none">ยังไม่ระบุ</option>
-                        </select>
-
-                        <select v-model="filterHidden" class="p-2 rounded-xl border border-slate-200 font-medium focus:ring-2 focus:ring-brand-500">
-                            <option value="all">สถานะ Row ทั้งหมด</option>
-                            <option value="visible">เฉพาะ Row ที่แสดงปกติ</option>
-                            <option value="hidden">เฉพาะ Row ที่ถูกซ่อน</option>
-                        </select>
-
-                        <input v-model="filterSearch" type="text" placeholder="ค้นหาชื่อ หรือ รหัส..." class="p-2 rounded-xl border border-slate-200 w-48 font-medium focus:ring-2 focus:ring-brand-500">
-                    </div>
-
-                    <!-- Editable Spreadsheet Data Table -->
-                    <div class="modern-glass-card rounded-3xl overflow-hidden shadow-xs">
-                        <div class="overflow-x-auto custom-scrollbar max-h-[600px]">
-                            <table class="w-full text-left text-xs">
-                                <thead class="bg-slate-900 text-white sticky top-0 z-10 font-bold">
-                                    <tr>
-                                        <th class="p-3 text-center">#</th>
-                                        <th class="p-3 min-w-[110px]">รหัสนักศึกษา</th>
-                                        <th class="p-3 min-w-[220px]">ชื่อ-นามสกุล</th>
-                                        <th class="p-3 text-center min-w-[60px]">ปี</th>
-                                        <th class="p-3 min-w-[100px]">HN ม.อ.</th>
-                                        <th class="p-3 min-w-[100px]">ฉีดล่าสุดวันที่</th>
-                                        <th class="p-3 min-w-[100px]">แพ้ยา</th>
-                                        <th class="p-3 min-w-[100px]">แพ้อาหาร</th>
-                                        <th class="p-3 min-w-[110px]">เบอร์โทร</th>
-                                        <th class="p-3 text-center min-w-[110px]">ความประสงค์</th>
-                                        <th class="p-3 text-center min-w-[90px]">จำนวนเข็ม</th>
-                                        <th class="p-3 min-w-[150px]">Timestamp ยืนยัน</th>
-                                        <th class="p-3 text-center min-w-[80px]">สถานะ</th>
-                                        <th class="p-3 text-center min-w-[80px]">เครื่องมือ</th>
-                                    </tr>
-                                </thead>
-                                <tbody class="divide-y divide-slate-100">
-                                    <tr v-for="(st, idx) in filteredStudents" :key="st._uid" :class="getSurveyData(st).hidden ? 'bg-slate-100/70 text-slate-400 opacity-60' : 'hover:bg-brand-50/40 transition'">
-                                        <td class="p-2.5 text-center font-mono font-bold text-slate-400">{{ idx + 1 }}</td>
-                                        <td class="p-2.5 font-mono font-bold min-w-[110px]">
-                                            <input v-model="st.id" @paste="handlePaste($event, idx, 'id')" @change="saveToStorage" type="text" placeholder="รหัส 10 หลัก" class="w-full bg-transparent p-1 border-b border-slate-200 focus:border-brand-500 font-mono font-bold">
-                                        </td>
-                                        <td class="p-2.5 min-w-[220px]">
-                                            <input v-model="st.name" @paste="handlePaste($event, idx, 'name')" @change="saveToStorage" type="text" placeholder="ชื่อ-นามสกุล" class="w-full min-w-[200px] bg-transparent p-1 border-b border-slate-200 focus:border-brand-500 font-medium">
-                                        </td>
-                                        <td class="p-2.5 text-center min-w-[60px]">
-                                            <input v-model.number="st.year" @paste="handlePaste($event, idx, 'year')" @change="saveToStorage" type="number" min="1" max="6" class="w-full text-center bg-transparent p-1 border-b border-slate-200 focus:border-brand-500 font-bold">
-                                        </td>
-                                        <td class="p-2.5 min-w-[100px]">
-                                            <input v-model="st.hn" @paste="handlePaste($event, idx, 'hn')" @change="saveToStorage" type="text" placeholder="HN" class="w-full bg-transparent p-1 border-b border-slate-200 focus:border-brand-500 font-mono">
-                                        </td>
-                                        <td class="p-2.5 min-w-[100px]">
-                                            <input v-model="st.lastVaccineDate" @paste="handlePaste($event, idx, 'lastVaccineDate')" @change="saveToStorage" type="text" placeholder="วันที่" class="w-full bg-transparent p-1 border-b border-slate-200 focus:border-brand-500 text-xs font-semibold">
-                                        </td>
-                                        <td class="p-2.5 min-w-[100px]">
-                                            <input v-model="st.drugAllergy" @paste="handlePaste($event, idx, 'drugAllergy')" @change="saveToStorage" type="text" placeholder="แพ้ยา" class="w-full bg-transparent p-1 border-b border-slate-200 focus:border-brand-500">
-                                        </td>
-                                        <td class="p-2.5 min-w-[100px]">
-                                            <input v-model="st.foodAllergy" @paste="handlePaste($event, idx, 'foodAllergy')" @change="saveToStorage" type="text" placeholder="แพ้อาหาร" class="w-full bg-transparent p-1 border-b border-slate-200 focus:border-brand-500">
-                                        </td>
-                                        <td class="p-2.5 min-w-[110px]">
-                                            <input v-model="st.phone" @paste="handlePaste($event, idx, 'phone')" @change="saveToStorage" type="text" placeholder="เบอร์โทร" class="w-full bg-transparent p-1 border-b border-slate-200 focus:border-brand-500 font-mono">
-                                        </td>
-
-                                        <td class="p-2.5 text-center min-w-[110px]">
-                                            <select v-model="getSurveyData(st).vaccineChoice" @change="updateTimestampOnAdminChange(st)" class="p-1.5 rounded-xl font-bold text-xs shadow-2xs" :class="getSurveyData(st).vaccineChoice === true ? 'bg-emerald-100 text-emerald-800' : getSurveyData(st).vaccineChoice === false ? 'bg-rose-100 text-rose-800' : 'bg-slate-100 text-slate-600'">
-                                                <option :value="null">ยังไม่ระบุ</option>
-                                                <option :value="true">ใช่ (ประสงค์)</option>
-                                                <option :value="false">ไม่ (ไม่ประสงค์)</option>
-                                            </select>
-                                        </td>
-
-                                        <td class="p-2.5 text-center min-w-[90px]">
-                                            <select v-model="getSurveyData(st).doseType" @change="saveToStorage" class="p-1 rounded-xl border border-slate-200 font-medium">
-                                                <option value="1 เข็ม">1 เข็ม</option>
-                                                <option value="3 เข็ม">3 เข็ม</option>
-                                            </select>
-                                        </td>
-
-                                        <td class="p-2.5 font-mono text-xs text-slate-500 min-w-[150px]">
-                                            {{ getSurveyData(st).timestamp || '-' }}
-                                        </td>
-
-                                        <td class="p-2.5 text-center min-w-[80px]">
-                                            <span v-if="getSurveyData(st).hidden" class="px-2.5 py-0.5 bg-slate-200 text-slate-700 rounded-full font-bold text-[10px]">
-                                                <i class="fa-solid fa-eye-slash"></i> ซ่อน
-                                            </span>
-                                            <span v-else class="px-2.5 py-0.5 bg-emerald-100 text-emerald-800 rounded-full font-bold text-[10px]">
-                                                <i class="fa-solid fa-eye"></i> ปกติ
-                                            </span>
-                                        </td>
-
-                                        <td class="p-2.5 text-center min-w-[80px]">
-                                            <div class="flex justify-center gap-1">
-                                                <button @click="toggleHideRow(st)" class="p-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 transition" :title="getSurveyData(st).hidden ? 'แสดง Row' : 'ซ่อน Row'">
-                                                    <i :class="getSurveyData(st).hidden ? 'fa-solid fa-eye text-emerald-600' : 'fa-solid fa-eye-slash text-amber-600'"></i>
-                                                </button>
-                                                <button @click="deleteRow(st)" class="p-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-100 transition" title="ลบ Row">
-                                                    <i class="fa-solid fa-trash"></i>
-                                                </button>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- 3.4 QR CODE CHECK-IN GENERATOR FOR ADMIN -->
-                <div v-else-if="adminView === 'qrcode' && adminRole === 'full'" class="max-w-xl mx-auto space-y-6">
-                    <div class="modern-glass-card p-8 rounded-3xl text-center space-y-6">
-                        <div>
-                            <h2 class="text-xl font-bold text-slate-900 flex items-center justify-center gap-2">
-                                <i class="fa-solid fa-qrcode text-brand-600"></i> QR Code จุดเช็คอินรับวัคซีน
-                            </h2>
-                            <p class="text-xs text-slate-500 mt-1">แสดง QR Code นี้บริเวณจุดบริการฉีดวัคซีน เพื่อให้นักศึกษาสแกนหรือแอดมินใช้เช็คอิน</p>
-                        </div>
-
-                        <div class="bg-white p-6 rounded-3xl border border-slate-200 shadow-inner inline-block mx-auto">
-                            <img :src="qrCodeApiUrl" alt="Check-in QR Code" class="w-60 h-60 mx-auto rounded-xl">
-                        </div>
-
-                        <div class="space-y-3">
-                            <p class="text-xs text-slate-600 font-mono bg-slate-50 p-3.5 rounded-2xl border border-slate-200 break-all">
-                                {{ checkinPageUrl }}
-                            </p>
-                            <div class="flex justify-center gap-2">
-                                <button @click="openCheckinKioskDirectly" class="px-6 py-3 bg-gradient-to-r from-amber-500 to-orange-500 text-white font-bold rounded-2xl text-xs shadow-lg shadow-amber-500/25 hover:opacity-95 transition active:scale-95">
-                                    <i class="fa-solid fa-up-right-from-square mr-1"></i> เปิดหน้าจอจุดเช็คอิน
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-            </div>
-
-        </main>
-
-        <!-- Admin Login Modal -->
-        <div v-if="showAdminModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-md z-50 flex items-center justify-center p-4">
-            <div class="bg-white rounded-3xl p-7 max-w-sm w-full shadow-2xl border border-slate-100 space-y-5">
-                <div class="text-center space-y-2">
-                    <div class="w-14 h-14 bg-brand-50 text-brand-600 rounded-3xl flex items-center justify-center mx-auto text-2xl shadow-inner">
-                        <i class="fa-solid fa-shield-cat"></i>
-                    </div>
-                    <h3 class="text-xl font-bold text-slate-900">ผู้ดูแลระบบ (Admin)</h3>
-                    <p class="text-xs text-slate-500">กรอกรหัสผ่านเพื่อเข้าสู่ระบบควบคุม</p>
-                </div>
-
-                <div>
-                    <input v-model="adminPassword" type="password" placeholder="รหัสผ่าน Admin" @keyup.enter="loginAdmin" class="w-full p-3.5 rounded-2xl border border-slate-200 focus:ring-2 focus:ring-brand-500 text-sm text-center font-mono font-bold bg-slate-50">
-                    <p v-if="adminLoginError" class="text-xs text-rose-500 mt-2 text-center font-semibold"><i class="fa-solid fa-triangle-exclamation"></i> {{ adminLoginError }}</p>
-                </div>
-
-                <div class="flex gap-2">
-                    <button @click="showAdminModal = false" class="flex-1 py-3 rounded-2xl border border-slate-200 text-slate-600 hover:bg-slate-50 text-xs font-bold">ยกเลิก</button>
-                    <button @click="loginAdmin" class="flex-1 py-3 rounded-2xl bg-brand-600 hover:bg-brand-700 text-white text-xs font-bold shadow-md shadow-brand-500/25">เข้าสู่ระบบ</button>
-                </div>
-            </div>
+<body>
+<div class="blob" style="width:420px;height:420px;background:#f0abfc;top:-120px;left:-100px"></div>
+<div class="blob" style="width:380px;height:380px;background:#a78bfa;bottom:-100px;right:-80px"></div>
+
+<div id="app" v-cloak class="relative z-10 min-h-screen">
+
+  <!-- ============ Loading ============ -->
+  <div v-if="view==='loading'" class="min-h-screen grid place-items-center text-white">
+    <div class="text-center">
+      <i class="fa-solid fa-spinner spin text-4xl mb-4"></i>
+      <p>กำลังเชื่อมต่อฐานข้อมูล...</p>
+      <p v-if="loadError" class="mt-3 bg-white/90 text-rose-700 rounded-xl px-4 py-2 max-w-sm">{{ loadError }}
+        <button class="btn btn-ghost mt-2" @click="load(true)">ลองใหม่</button></p>
+    </div>
+  </div>
+
+  <!-- ============ Kiosk ============ -->
+  <div v-else-if="view==='kiosk'" class="min-h-screen grid place-items-center p-4">
+    <div class="glass p-8 w-full max-w-md text-center">
+      <div class="w-16 h-16 mx-auto rounded-2xl btn-primary grid place-items-center text-3xl mb-4"><i class="fa-solid fa-syringe"></i></div>
+      <h1 class="text-2xl font-semibold">จุดเช็คอินรับวัคซีน</h1>
+      <p class="text-sm" style="color:var(--muted)">คณะสัตวแพทยศาสตร์ ม.อ. · ปีสำรวจ {{ activeYear }}</p>
+      <div v-if="!kiosk.done" class="mt-6 text-left">
+        <label class="lbl req" for="kid">รหัสนักศึกษา 10 หลัก</label>
+        <input id="kid" class="inp text-center text-2xl tracking-widest" inputmode="numeric" maxlength="10" v-model="kiosk.id"
+               @keyup.enter="doCheckin" autofocus placeholder="••••••••••">
+        <button class="btn btn-primary w-full mt-4 text-lg" :disabled="kiosk.id.length!==10 || kiosk.busy" @click="doCheckin">
+          <i class="fa-solid fa-check"></i> เช็คอิน
+        </button>
+        <p v-if="kiosk.err" class="mt-3 text-rose-700 text-sm text-center">{{ kiosk.err }}</p>
+      </div>
+      <div v-else class="mt-6">
+        <i class="fa-solid fa-circle-check text-6xl text-emerald-500"></i>
+        <p class="text-xl font-semibold mt-3">เช็คอินสำเร็จ</p>
+        <p class="mt-1">{{ kiosk.name }}</p>
+        <p class="text-sm" style="color:var(--muted)">บันทึกวันที่รับวัคซีน {{ kiosk.date }}</p>
+        <button class="btn btn-ghost mt-5" @click="kioskReset">เช็คอินคนถัดไป</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ============ Login ============ -->
+  <div v-else-if="view==='login'" class="min-h-screen grid place-items-center p-4">
+    <div class="glass p-7 w-full max-w-md">
+      <div class="text-center mb-5">
+        <div class="w-16 h-16 mx-auto rounded-2xl btn-primary grid place-items-center text-3xl mb-3"><i class="fa-solid fa-paw"></i></div>
+        <h1 class="text-xl font-semibold leading-snug">ระบบสำรวจการฉีดวัคซีนป้องกันโรคพิษสุนัขบ้า</h1>
+        <p class="text-sm" style="color:var(--muted)">คณะสัตวแพทยศาสตร์ มหาวิทยาลัยสงขลานครินทร์</p>
+      </div>
+      <div class="grid grid-cols-2 gap-1 p-1 rounded-2xl mb-5" style="background:rgba(124,58,237,.12)">
+        <button class="tab" :class="{on:loginTab==='student'}" style="color:var(--violet)" @click="setLoginTab('student')"><i class="fa-solid fa-user-graduate mr-1"></i>นักศึกษา</button>
+        <button class="tab" :class="{on:loginTab==='admin'}" style="color:var(--violet)" @click="loginTab='admin'"><i class="fa-solid fa-user-shield mr-1"></i>ผู้ดูแลระบบ</button>
+      </div>
+
+      <div v-if="loginTab==='student'">
+        <div id="gbtn" class="flex justify-center min-h-[44px]"></div>
+        <p v-if="!GOOGLE_CLIENT_ID" class="text-xs text-center mt-1" style="color:var(--muted)">ยังไม่ได้ตั้งค่า GOOGLE_CLIENT_ID ในไฟล์ จึงใช้ Google Sign-in ไม่ได้</p>
+        <div class="flex items-center gap-3 my-4 text-xs" style="color:var(--muted)"><div class="flex-1 h-px bg-violet-300"></div>หรือ<div class="flex-1 h-px bg-violet-300"></div></div>
+        <label class="lbl req" for="sid">รหัสนักศึกษา 10 หลัก</label>
+        <input id="sid" class="inp" inputmode="numeric" maxlength="10" v-model.trim="login.id" @keyup.enter="studentLogin">
+        <label class="lbl mt-3" for="shn">เลข HN ม.อ.</label>
+        <input id="shn" class="inp" v-model.trim="login.hn" @keyup.enter="studentLogin" placeholder="นักศึกษาชั้นปีที่ 1 ที่ยังไม่มี HN เว้นว่างได้">
+        <button class="btn btn-primary w-full mt-4" @click="studentLogin"><i class="fa-solid fa-right-to-bracket"></i> เข้าสู่ระบบ</button>
+      </div>
+
+      <div v-else>
+        <label class="lbl req" for="apw">รหัสผ่านผู้ดูแลระบบ</label>
+        <input id="apw" type="password" class="inp" v-model="login.pw" @keyup.enter="adminLogin">
+        <button class="btn btn-primary w-full mt-4" @click="adminLogin"><i class="fa-solid fa-lock-open"></i> เข้าสู่ระบบ</button>
+      </div>
+      <p v-if="login.err" class="mt-3 text-sm text-rose-700 text-center" role="alert">{{ login.err }}</p>
+    </div>
+  </div>
+
+  <!-- ============ Student portal ============ -->
+  <div v-else-if="view==='student' && me" class="max-w-3xl mx-auto p-4 pb-16">
+    <header class="flex items-center justify-between text-white py-3">
+      <div>
+        <p class="text-sm opacity-90">สวัสดี</p>
+        <h1 class="text-xl font-semibold">{{ me.nickname || me.name || me.id }}</h1>
+      </div>
+      <button class="btn btn-ghost" @click="logout"><i class="fa-solid fa-right-from-bracket"></i> ออกจากระบบ</button>
+    </header>
+
+    <section class="glass p-5 mb-4">
+      <div class="flex flex-wrap items-center gap-3 justify-between">
+        <div>
+          <p class="text-sm" style="color:var(--muted)">ปีสำรวจปัจจุบัน</p>
+          <p class="text-2xl font-semibold">พ.ศ. {{ activeYear }}</p>
         </div>
+        <span class="px-3 py-1 rounded-full text-sm font-medium" :class="surveyOpen? 'bg-emerald-100 text-emerald-700':'bg-rose-100 text-rose-700'">
+          <i class="fa-solid" :class="surveyOpen?'fa-lock-open':'fa-lock'"></i> {{ surveyOpen ? 'เปิดรับสำรวจ' : 'ปิดรับสำรวจ' }}
+        </span>
+      </div>
+    </section>
 
+    <section class="glass p-5 mb-4">
+      <div class="flex items-center justify-between mb-4">
+        <h2 class="text-lg font-semibold">ข้อมูลส่วนตัว</h2>
+        <div class="flex gap-2">
+          <button v-if="editing" class="btn btn-ghost" @click="cancelEdit">ยกเลิก</button>
+          <button v-if="!editing" class="btn btn-ghost" @click="startEdit"><i class="fa-solid fa-pen"></i> แก้ไขข้อมูลส่วนตัว</button>
+          <button v-else class="btn btn-primary" :disabled="saving" @click="saveProfile"><i class="fa-solid fa-floppy-disk"></i> บันทึกข้อมูล</button>
+        </div>
+      </div>
+
+      <div class="grid sm:grid-cols-2 gap-4">
+        <div class="sm:col-span-2">
+          <label class="lbl req" for="f-name">1. ชื่อ-นามสกุล</label>
+          <input id="f-name" class="inp" v-model.trim="form.name" :disabled="!editing">
+        </div>
+        <div>
+          <label class="lbl" for="f-id">2. รหัสนักศึกษา</label>
+          <input id="f-id" class="inp" :value="form.id" readonly>
+        </div>
+        <div>
+          <label class="lbl req" for="f-year">3. ชั้นปี</label>
+          <select id="f-year" class="inp" v-model.number="form.year" :disabled="!editing">
+            <option :value="0" disabled>เลือกชั้นปี</option>
+            <option v-for="y in 6" :key="y" :value="y">ปี {{ y }}</option>
+          </select>
+        </div>
+        <div>
+          <label class="lbl req" for="f-nick">4. ชื่อเล่น</label>
+          <input id="f-nick" class="inp" v-model.trim="form.nickname" :disabled="!editing">
+        </div>
+        <div>
+          <label class="lbl req" for="f-hn">5. เลข HN โรงพยาบาลสงขลานครินทร์</label>
+          <input id="f-hn" class="inp" v-model.trim="form.hn" :disabled="!editing">
+        </div>
+        <div class="sm:col-span-2">
+          <label class="lbl req" for="f-priv">6. สิทธิ์การรักษาทางสุขภาพ</label>
+          <select id="f-priv" class="inp" v-model="form.privilege" :disabled="!editing">
+            <option value="" disabled>เลือกสิทธิ์การรักษา</option>
+            <option v-for="p in PRIVS" :key="p" :value="p">{{ p }}</option>
+          </select>
+        </div>
+        <div v-if="form.privilege===PRIVS[1]" class="sm:col-span-2">
+          <label class="lbl req" for="f-ph">โรงพยาบาลต้นสิทธิ์</label>
+          <input id="f-ph" class="inp" v-model.trim="form.privilegeHospital" :disabled="!editing">
+        </div>
+        <div class="sm:col-span-2">
+          <label class="lbl req" for="f-lv">7. รับวัคซีนเข็มล่าสุดเมื่อวันที่</label>
+          <input id="f-lv" class="inp" v-model.trim="form.lastVaccineDate" :disabled="!editing" placeholder="เช่น 9-เม.ย.-68">
+          <div class="mt-2 p-3 rounded-xl text-sm" style="background:rgba(251,207,232,.5);border:1px solid rgba(236,72,153,.35)">
+            <p class="font-medium mb-1"><i class="fa-solid fa-circle-info mr-1 text-pink-600"></i>หมายเหตุการกรอกวันที่</p>
+            <ul class="list-disc pl-5 space-y-0.5">
+              <li>รูปแบบการกรอก: <b>วัน-เดือนแบบย่อ-เลขปีพ.ศ.2ตัวท้าย</b> (เช่น <b>9-เม.ย.-68</b>)</li>
+              <li>หากจำวันที่ไม่ได้ ให้ระบุเป็นวันที่ <b>1</b></li>
+              <li>กรณีจำเดือนไม่ได้ ให้ใส่เดือน <b>มกราคม (ม.ค.)</b></li>
+              <li>กรณีจำปีไม่ได้ ให้ใส่ <b>67</b> <b>(กรณีเกินเวลา 1 ปี ขึ้นไป ต้องเลือกสร้างภูมิใหม่ 3 เข็ม) เท่านั้น</b></li>
+            </ul>
+          </div>
+          <p v-if="editing && form.lastVaccineDate && !dateOk(form.lastVaccineDate)" class="text-xs text-rose-700 mt-1">รูปแบบวันที่ไม่ถูกต้อง ตัวอย่าง 9-เม.ย.-68</p>
+        </div>
+        <div class="sm:col-span-2">
+          <label class="lbl req" for="f-vt">8. รูปแบบการรับวัคซีนเดิม</label>
+          <select id="f-vt" class="inp" v-model="form.vaccineType" :disabled="!editing">
+            <option value="" disabled>เลือกรูปแบบ</option>
+            <option v-for="t in VTYPES" :key="t" :value="t">{{ t }}</option>
+          </select>
+        </div>
+        <div>
+          <label class="lbl" for="f-fa">9. อาการแพ้อาหาร</label>
+          <input id="f-fa" class="inp" v-model.trim="form.foodAllergy" :disabled="!editing" placeholder="ไม่มี / ระบุ">
+        </div>
+        <div>
+          <label class="lbl" for="f-da">10. อาการแพ้ยา</label>
+          <input id="f-da" class="inp" v-model.trim="form.drugAllergy" :disabled="!editing" placeholder="ไม่มี / ระบุ">
+        </div>
+        <div>
+          <label class="lbl" for="f-cd">11. โรคประจำตัว</label>
+          <input id="f-cd" class="inp" v-model.trim="form.chronicDisease" :disabled="!editing" placeholder="ไม่มี / ระบุ">
+        </div>
+        <div>
+          <label class="lbl req" for="f-ph2">12. เบอร์โทรศัพท์</label>
+          <input id="f-ph2" class="inp" inputmode="tel" v-model.trim="form.phone" :disabled="!editing">
+        </div>
+      </div>
+    </section>
+
+    <section class="glass p-5">
+      <h2 class="text-lg font-semibold mb-1">ความประสงค์รับวัคซีนประจำปี {{ activeYear }}</h2>
+      <p v-if="!profileComplete" class="text-sm text-rose-700 mb-3"><i class="fa-solid fa-triangle-exclamation"></i> กรอกและบันทึกข้อมูลส่วนตัวที่มีเครื่องหมาย * ให้ครบก่อน จึงจะเลือกได้</p>
+      <p v-else-if="editing" class="text-sm text-rose-700 mb-3">กด "บันทึกข้อมูล" ก่อน จึงจะเลือกได้</p>
+      <p v-else-if="!surveyOpen" class="text-sm text-rose-700 mb-3">ปีสำรวจนี้ปิดรับแล้ว</p>
+      <div class="grid sm:grid-cols-3 gap-3">
+        <button v-for="c in CHOICES" :key="c.key" class="choice" :class="{sel: isSel(c)}" :disabled="!canChoose || saving" @click="chooseVaccine(c)">
+          <i class="fa-solid text-xl mb-1" :class="c.icon" style="color:var(--violet)"></i>
+          <p class="font-medium">{{ c.label }}</p>
+        </button>
+      </div>
+      <p v-if="mySurvey.timestamp" class="text-sm mt-3" style="color:var(--muted)">
+        <i class="fa-solid fa-clock"></i> บันทึกล่าสุด: {{ mySurvey.timestamp }}
+      </p>
+    </section>
+  </div>
+
+  <!-- ============ Admin ============ -->
+  <div v-else-if="view==='admin'" class="max-w-7xl mx-auto p-4 pb-16">
+    <header class="flex flex-wrap items-center gap-3 justify-between text-white py-2">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-white/25 grid place-items-center"><i class="fa-solid fa-chart-pie"></i></div>
+        <div>
+          <h1 class="font-semibold leading-tight">ระบบสำรวจวัคซีนพิษสุนัขบ้า</h1>
+          <p class="text-xs opacity-90">ผู้ดูแลระบบ · {{ role==='full' ? 'Full Access' : 'Viewer' }}</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 order-3 sm:order-none w-full sm:w-auto overflow-x-auto">
+        <button class="tab" :class="{on:tab==='dash'}" @click="tab='dash'"><i class="fa-solid fa-gauge mr-1"></i>Dashboard</button>
+        <template v-if="role==='full'">
+          <button class="tab" :class="{on:tab==='control'}" @click="tab='control'"><i class="fa-solid fa-sliders mr-1"></i>Control</button>
+          <button class="tab" :class="{on:tab==='table'}" @click="tab='table'"><i class="fa-solid fa-table mr-1"></i>แก้ไขข้อมูล</button>
+          <button class="tab" :class="{on:tab==='qr'}" @click="tab='qr'; renderQR()"><i class="fa-solid fa-qrcode mr-1"></i>QR เช็คอิน</button>
+        </template>
+      </div>
+      <div class="flex items-center gap-2 ml-auto">
+        <label class="text-sm" for="ay">ปีสำรวจ</label>
+        <select id="ay" class="inp !w-auto !py-1.5" :value="activeYear" @change="changeYear($event.target.value)">
+          <option v-for="y in years" :key="y.year" :value="y.year">{{ y.year }}</option>
+        </select>
+        <button class="btn btn-ghost !py-1.5" @click="logout" title="ออกจากระบบ"><i class="fa-solid fa-right-from-bracket"></i></button>
+      </div>
+    </header>
+
+    <!-- Dashboard -->
+    <div v-if="tab==='dash'" class="mt-4">
+      <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
+        <div v-for="k in kpis" :key="k.label" class="glass p-4">
+          <div class="flex items-center gap-2 text-sm" style="color:var(--muted)"><i class="fa-solid" :class="k.icon"></i>{{ k.label }}</div>
+          <p class="text-3xl font-semibold mt-1">{{ k.value }}<span class="text-base font-normal ml-1">{{ k.unit }}</span></p>
+          <p v-if="k.pct!==undefined" class="text-sm font-medium" style="color:var(--pink)">{{ k.pct }}%</p>
+        </div>
+      </div>
+      <div class="glass p-4 mt-4 overflow-x-auto">
+        <h2 class="font-semibold mb-3">สรุปตามชั้นปี · พ.ศ. {{ activeYear }}</h2>
+        <table class="w-full text-sm min-w-[720px]">
+          <thead>
+            <tr class="text-left" style="color:var(--muted)">
+              <th class="py-2 pr-2">ชั้นปี</th><th class="text-right">นักศึกษาทั้งหมด (คน)</th><th class="text-right">ประสงค์เข้าฉีด (คน)</th>
+              <th class="text-right">ไม่ประสงค์ฉีด (คน)</th><th class="text-right">สัดส่วนฉีด (%)</th><th class="text-right">ฉีด 1 เข็ม (คน)</th>
+              <th class="text-right">ฉีด 3 เข็ม (คน)</th><th class="text-right">วัคซีนที่ต้องใช้ (โดส)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr v-for="r in summary.rows" :key="r.label" class="border-t border-violet-200/70">
+              <td class="py-2 font-medium">{{ r.label }}</td><td class="text-right">{{ r.total }}</td><td class="text-right">{{ r.want }}</td>
+              <td class="text-right">{{ r.not }}</td><td class="text-right">{{ r.pct }}</td><td class="text-right">{{ r.d1 }}</td>
+              <td class="text-right">{{ r.d3 }}</td><td class="text-right font-medium">{{ r.doses }}</td>
+            </tr>
+            <tr class="border-t-2 border-violet-400 font-semibold" style="background:rgba(196,181,253,.3)">
+              <td class="py-2">รวมทั้งสิ้น</td><td class="text-right">{{ summary.sum.total }}</td><td class="text-right">{{ summary.sum.want }}</td>
+              <td class="text-right">{{ summary.sum.not }}</td><td class="text-right">{{ summary.sum.pct }}</td><td class="text-right">{{ summary.sum.d1 }}</td>
+              <td class="text-right">{{ summary.sum.d3 }}</td><td class="text-right">{{ summary.sum.doses }}</td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="text-xs mt-2" style="color:var(--muted)">โดส = (ฉีด 1 เข็ม × 1) + (ฉีด 3 เข็ม × 3) · ไม่นับแถวที่ถูกซ่อน</p>
+      </div>
     </div>
 
-    <!-- Application Vue Code -->
-    <script>
-        const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbySi80_dEss1wjH1p2E90UQhp8i7ufgTYhKaPCmwQaq40_VNQMR2GyNb3x_mKsk458e/exec';
-        const GOOGLE_CLIENT_ID = '521602206782-3qdkohme9nb00be4p0ou0t0c5g15hloe.apps.googleusercontent.com';
-
-        const { createApp } = Vue;
-
-        createApp({
-            data() {
-                return {
-                    isLoading: false,
-                    currentUserType: 'guest',
-                    loggedInStudent: null,
-                    adminRole: null,
-                    adminView: 'dashboard',
-
-                    studentLoginInput: { id: '', hn: '' },
-                    loginError: '',
-                    showAdminModal: false,
-                    adminPassword: '',
-                    adminLoginError: '',
-
-                    isEditing: false,
-
-                    activeYear: '2569',
-                    availableYears: ['2568', '2569'],
-                    newYearInput: '',
-                    controlsByYear: {
-                        '2568': { isSurveyOpen: true },
-                        '2569': { isSurveyOpen: true }
-                    },
-
-                    filterYear: 'all',
-                    filterChoice: 'all',
-                    filterHidden: 'all',
-                    filterSearch: '',
-
-                    checkinStudentId: '',
-                    checkinMessage: '',
-                    checkinSuccess: false,
-
-                    students: []
-                }
-            },
-            watch: {
-                activeYear(newVal) {
-                    this.saveToLocalStorageOnly();
-                }
-            },
-            computed: {
-                checkinPageUrl() {
-                    const baseUrl = window.location.origin + window.location.pathname;
-                    return baseUrl + '?mode=checkin';
-                },
-
-                qrCodeApiUrl() {
-                    return `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(this.checkinPageUrl)}`;
-                },
-
-                currentControl() {
-                    if (!this.controlsByYear[this.activeYear]) {
-                        this.controlsByYear[this.activeYear] = { isSurveyOpen: true };
-                    }
-                    return this.controlsByYear[this.activeYear];
-                },
-
-                currentStudentSurvey() {
-                    if (!this.loggedInStudent) return {};
-                    return this.getSurveyData(this.loggedInStudent);
-                },
-
-                isFormComplete() {
-                    if (!this.loggedInStudent) return false;
-                    const st = this.loggedInStudent;
-                    return !!(
-                        st.name &&
-                        st.id &&
-                        st.year &&
-                        st.nickname &&
-                        st.hn &&
-                        st.privilege &&
-                        (st.privilege !== '6.2 สิทธิ์บัตรทอง' || st.privilegeHospital) &&
-                        st.lastVaccineDate &&
-                        st.vaccineType &&
-                        st.phone
-                    );
-                },
-
-                canChooseVaccine() {
-                    return this.isFormComplete && this.currentControl.isSurveyOpen;
-                },
-
-                filteredStudents() {
-                    return this.students.filter(s => {
-                        const survey = this.getSurveyData(s);
-                        const matchYear = this.filterYear === 'all' || s.year === Number(this.filterYear);
-                        const matchChoice = this.filterChoice === 'all' 
-                            || (this.filterChoice === 'yes' && survey.vaccineChoice === true)
-                            || (this.filterChoice === 'no' && survey.vaccineChoice === false)
-                            || (this.filterChoice === 'none' && survey.vaccineChoice === null);
-                        const matchHidden = this.filterHidden === 'all'
-                            || (this.filterHidden === 'visible' && !survey.hidden)
-                            || (this.filterHidden === 'hidden' && survey.hidden);
-                        const matchSearch = !this.filterSearch || s.name.includes(this.filterSearch) || String(s.id).includes(this.filterSearch);
-                        
-                        return matchYear && matchChoice && matchHidden && matchSearch;
-                    });
-                },
-
-                yearDashboardStats() {
-                    return [1, 2, 3, 4, 5, 6].map(yr => {
-                        const yrStudents = this.students.filter(s => s.year === yr && !this.getSurveyData(s).hidden);
-                        const totalStudents = yrStudents.length;
-                        
-                        const vaxUsers = yrStudents.filter(s => this.getSurveyData(s).vaccineChoice === true);
-                        const noVaxUsers = yrStudents.filter(s => this.getSurveyData(s).vaccineChoice === false);
-
-                        const vaxCount = vaxUsers.length;
-                        const noVaxCount = noVaxUsers.length;
-                        const percent = totalStudents > 0 ? ((vaxCount / totalStudents) * 100).toFixed(1) : 0;
-                        
-                        const count1Dose = vaxUsers.filter(s => this.getSurveyData(s).doseType === '1 เข็ม').length;
-                        const count3Dose = vaxUsers.filter(s => this.getSurveyData(s).doseType === '3 เข็ม').length;
-                        const vaccinesNeeded = (count1Dose * 1) + (count3Dose * 3);
-
-                        return {
-                            year: yr,
-                            totalStudents,
-                            vaxCount,
-                            noVaxCount,
-                            percent,
-                            count1Dose,
-                            count3Dose,
-                            vaccinesNeeded
-                        };
-                    });
-                },
-
-                overallDashboardStats() {
-                    const stats = this.yearDashboardStats;
-                    const totalStudents = stats.reduce((acc, curr) => acc + curr.totalStudents, 0);
-                    const totalVaccineUsers = stats.reduce((acc, curr) => acc + curr.vaxCount, 0);
-                    const totalNoVaxUsers = stats.reduce((acc, curr) => acc + curr.noVaxCount, 0);
-                    const total1Dose = stats.reduce((acc, curr) => acc + curr.count1Dose, 0);
-                    const total3Dose = stats.reduce((acc, curr) => acc + curr.count3Dose, 0);
-                    const totalVaccines = stats.reduce((acc, curr) => acc + curr.vaccinesNeeded, 0);
-                    
-                    const percentVaccinated = totalStudents > 0 ? ((totalVaccineUsers / totalStudents) * 100).toFixed(1) : 0;
-                    const percentNoVax = totalStudents > 0 ? ((totalNoVaxUsers / totalStudents) * 100).toFixed(1) : 0;
-
-                    return {
-                        totalStudents,
-                        totalVaccineUsers,
-                        totalNoVaxUsers,
-                        total1Dose,
-                        total3Dose,
-                        totalVaccines,
-                        percentVaccinated,
-                        percentNoVax
-                    };
-                }
-            },
-            methods: {
-                getTodayThaiDate() {
-                    const d = new Date();
-                    const thaiMonths = ["ม.ค.", "ก.พ.", "มี.ค.", "เม.ย.", "พ.ค.", "มิ.ย.", "ก.ค.", "ส.ค.", "ก.ย.", "ต.ค.", "พ.ย.", "ธ.ค."];
-                    const day = d.getDate();
-                    const month = thaiMonths[d.getMonth()];
-                    const year = (d.getFullYear() + 543).toString().slice(-2);
-                    return `${day}-${month}-${year}`;
-                },
-
-                ensureUniqueKeys(list) {
-                    return list.map(s => {
-                        if (!s._uid) {
-                            s._uid = 'st_' + Math.random().toString(36).substr(2, 9) + Date.now();
-                        }
-                        return s;
-                    });
-                },
-
-                handlePaste(e, startRowIdx, startColKey) {
-                    const clipboardData = e.clipboardData || window.clipboardData;
-                    const pastedText = clipboardData.getData('text');
-                    
-                    if (!pastedText || (!pastedText.includes('\t') && !pastedText.includes('\n'))) {
-                        return;
-                    }
-
-                    e.preventDefault();
-
-                    const rows = pastedText.split(/\r?\n/).filter(r => r.trim() !== '');
-                    const colKeys = ['id', 'name', 'year', 'hn', 'lastVaccineDate', 'drugAllergy', 'foodAllergy', 'phone'];
-                    const startColIdx = colKeys.indexOf(startColKey);
-
-                    if (startColIdx === -1) return;
-
-                    rows.forEach((rowText, rOffset) => {
-                        const targetRowIdx = startRowIdx + rOffset;
-                        
-                        while (targetRowIdx >= this.filteredStudents.length) {
-                            this.addNewRowAtEnd();
-                        }
-
-                        const student = this.filteredStudents[targetRowIdx];
-                        if (!student) return;
-
-                        const cells = rowText.split('\t');
-                        cells.forEach((cellVal, cOffset) => {
-                            const targetColIdx = startColIdx + cOffset;
-                            if (targetColIdx < colKeys.length) {
-                                const key = colKeys[targetColIdx];
-                                const val = cellVal.trim();
-                                if (key === 'year') {
-                                    student[key] = parseInt(val) || 1;
-                                } else {
-                                    student[key] = val;
-                                }
-                            }
-                        });
-                    });
-
-                    this.saveToStorage();
-                },
-
-                initGoogleSignIn() {
-                    if (typeof google !== 'undefined' && google.accounts && google.accounts.id) {
-                        google.accounts.id.initialize({
-                            client_id: GOOGLE_CLIENT_ID,
-                            callback: this.handleGoogleCredentialResponse
-                        });
-                        const btnContainer = document.getElementById("googleBtnContainer");
-                        if (btnContainer) {
-                            google.accounts.id.renderButton(
-                                btnContainer,
-                                { theme: "outline", size: "large", text: "signin_with", shape: "pill", width: 280 }
-                            );
-                        }
-                    } else {
-                        setTimeout(() => this.initGoogleSignIn(), 500);
-                    }
-                },
-
-                handleGoogleCredentialResponse(response) {
-                    try {
-                        const base64Url = response.credential.split('.')[1];
-                        const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
-                        const jsonPayload = decodeURIComponent(atob(base64).split('').map(c => {
-                            return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
-                        }).join(''));
-
-                        const profile = JSON.parse(jsonPayload);
-                        const email = profile.email || '';
-
-                        const matched = email.match(/\d{10}/);
-                        let studentId = matched ? matched[0] : '';
-
-                        if (!studentId && email.includes('@')) {
-                            studentId = email.split('@')[0];
-                        }
-
-                        const found = this.students.find(s => String(s.id).trim() === studentId);
-                        if (found) {
-                            this.loggedInStudent = found;
-                            this.currentUserType = 'student';
-                            this.loginError = '';
-                        } else {
-                            this.loginError = `เข้าสู่ระบบ Google สำเร็จ (${email}) แต่ไม่พบรหัสนักศึกษา "${studentId || 'นี้'}" ในฐานข้อมูลของคณะฯ`;
-                        }
-                    } catch (e) {
-                        this.loginError = 'เกิดข้อผิดพลาดในการยืนยันตัวตนด้วย Google';
-                    }
-                },
-
-                loginWithStudentIdAndHn() {
-                    this.loginError = '';
-                    const sid = this.studentLoginInput.id.trim();
-                    const hn = this.studentLoginInput.hn.trim();
-
-                    if (!sid) {
-                        this.loginError = 'กรุณากรอกรหัสนักศึกษา';
-                        return;
-                    }
-
-                    const found = this.students.find(s => String(s.id).trim() === sid);
-
-                    if (!found) {
-                        this.loginError = 'ไม่พบรหัสนักศึกษานี้ในระบบ';
-                        return;
-                    }
-
-                    const isYear1WithoutHn = (Number(found.year) === 1) && (!found.hn || found.hn.trim() === '' || found.hn.trim() === '-');
-
-                    if (isYear1WithoutHn) {
-                        this.loggedInStudent = found;
-                        this.currentUserType = 'student';
-                        this.loginError = '';
-                        this.studentLoginInput = { id: '', hn: '' };
-                    } else {
-                        if (!hn) {
-                            this.loginError = 'กรุณากรอกเลข HN เพื่อเข้าสู่ระบบ';
-                            return;
-                        }
-
-                        if (String(found.hn || '').trim() === hn) {
-                            this.loggedInStudent = found;
-                            this.currentUserType = 'student';
-                            this.loginError = '';
-                            this.studentLoginInput = { id: '', hn: '' };
-                        } else {
-                            this.loginError = 'เลข HN ไม่ถูกต้อง';
-                        }
-                    }
-                },
-
-                async fetchFromGoogleSheet() {
-                    this.isLoading = true;
-                    try {
-                        const res = await fetch(GOOGLE_SCRIPT_URL);
-                        const json = await res.json();
-                        if (json.status === 'success' && json.data && json.data.length > 0) {
-                            this.students = this.ensureUniqueKeys(json.data);
-                            this.saveToLocalStorageOnly();
-                        }
-                    } catch (err) {
-                        console.error('Error fetching data from Google Sheets:', err);
-                    } finally {
-                        this.isLoading = false;
-                    }
-                },
-
-                async saveToStorage() {
-                    this.saveToLocalStorageOnly();
-
-                    try {
-                        await fetch(GOOGLE_SCRIPT_URL, {
-                            method: 'POST',
-                            mode: 'no-cors',
-                            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-                            body: JSON.stringify({ 
-                                students: this.students,
-                                activeYear: this.activeYear,
-                                availableYears: this.availableYears,
-                                controlsByYear: this.controlsByYear
-                            })
-                        });
-                    } catch (err) {
-                        console.error('Error saving to Google Sheets:', err);
-                    }
-                },
-
-                saveToLocalStorageOnly() {
-                    try {
-                        localStorage.setItem('psu_vet_students_db', JSON.stringify(this.students));
-                        localStorage.setItem('psu_vet_controls_db', JSON.stringify(this.controlsByYear));
-                        localStorage.setItem('psu_vet_active_year', this.activeYear);
-                        localStorage.setItem('psu_vet_available_years', JSON.stringify(this.availableYears));
-                    } catch(e) {}
-                },
-
-                loadFromStorage() {
-                    try {
-                        const savedSt = localStorage.getItem('psu_vet_students_db');
-                        if (savedSt) {
-                            this.students = this.ensureUniqueKeys(JSON.parse(savedSt));
-                        }
-
-                        const savedCtrl = localStorage.getItem('psu_vet_controls_db');
-                        if (savedCtrl) this.controlsByYear = JSON.parse(savedCtrl);
-
-                        const savedActiveYr = localStorage.getItem('psu_vet_active_year');
-                        if (savedActiveYr) this.activeYear = savedActiveYr;
-
-                        const savedAvailYrs = localStorage.getItem('psu_vet_available_years');
-                        if (savedAvailYrs) this.availableYears = JSON.parse(savedAvailYrs);
-                    } catch(e) {}
-                },
-
-                getSurveyData(student) {
-                    if (!student.surveyData) student.surveyData = {};
-                    if (!student.surveyData[this.activeYear]) {
-                        student.surveyData[this.activeYear] = {
-                            vaccineChoice: null,
-                            doseType: '1 เข็ม',
-                            timestamp: '',
-                            hidden: false
-                        };
-                    }
-                    return student.surveyData[this.activeYear];
-                },
-
-                processCheckin() {
-                    this.checkinMessage = '';
-                    const sid = this.checkinStudentId.trim();
-                    if (!sid) {
-                        this.checkinSuccess = false;
-                        this.checkinMessage = 'กรุณากรอกรหัสนักศึกษา';
-                        return;
-                    }
-
-                    const student = this.students.find(s => String(s.id).trim() === sid);
-                    if (student) {
-                        const todayDate = this.getTodayThaiDate();
-                        student.lastVaccineDate = todayDate;
-                        this.saveToStorage();
-
-                        this.checkinSuccess = true;
-                        this.checkinMessage = `เช็คอินสำเร็จ! คุณ${student.name} ได้รับการอัปเดตวันฉีดวัคซีนล่าสุดเป็นวันที่ ${todayDate} เรียบร้อยแล้ว`;
-                        this.checkinStudentId = '';
-                    } else {
-                        this.checkinSuccess = false;
-                        this.checkinMessage = `ไม่พบรหัสนักศึกษา "${sid}" ในฐานข้อมูล`;
-                    }
-                },
-
-                openCheckinKioskDirectly() {
-                    this.currentUserType = 'checkin';
-                    this.checkinStudentId = '';
-                    this.checkinMessage = '';
-                },
-
-                exitCheckinMode() {
-                    this.currentUserType = 'admin';
-                    this.adminView = 'qrcode';
-                },
-
-                confirmVaccine(choice, dose) {
-                    if (!this.canChooseVaccine) return;
-                    const survey = this.getSurveyData(this.loggedInStudent);
-                    survey.vaccineChoice = choice;
-                    survey.doseType = choice ? dose : '';
-                    survey.timestamp = new Date().toLocaleString('th-TH');
-                    this.saveToStorage();
-                },
-
-                updateTimestampOnAdminChange(student) {
-                    const survey = this.getSurveyData(student);
-                    if (survey.vaccineChoice !== null) {
-                        survey.timestamp = new Date().toLocaleString('th-TH') + ' (โดย Admin)';
-                    }
-                    this.saveToStorage();
-                },
-
-                toggleHideRow(student) {
-                    const survey = this.getSurveyData(student);
-                    survey.hidden = !survey.hidden;
-                    this.saveToStorage();
-                },
-
-                deleteRow(student) {
-                    if (confirm(`ยืนยันการลบข้อมูลของ ${student.name} (${student.id}) ?`)) {
-                        const index = this.students.indexOf(student);
-                        if (index !== -1) {
-                            this.students.splice(index, 1);
-                            this.saveToStorage();
-                        }
-                    }
-                },
-
-                addNewRowAtEnd() {
-                    const newStudent = {
-                        _uid: 'st_' + Math.random().toString(36).substr(2, 9) + Date.now(),
-                        id: '',
-                        name: '',
-                        nickname: '',
-                        year: 1,
-                        hn: '',
-                        privilege: '',
-                        privilegeHospital: '',
-                        lastVaccineDate: '',
-                        vaccineType: 'กระตุ้นภูมิ 1 เข็ม',
-                        foodAllergy: '',
-                        drugAllergy: '',
-                        chronicDisease: '',
-                        phone: '',
-                        surveyData: {}
-                    };
-                    this.students.push(newStudent);
-                    this.saveToStorage();
-                },
-
-                addSurveyYear() {
-                    const yr = this.newYearInput.trim();
-                    if (yr && !this.availableYears.includes(yr)) {
-                        this.availableYears.push(yr);
-                        this.controlsByYear[yr] = { isSurveyOpen: true };
-                        this.activeYear = yr;
-                        this.newYearInput = '';
-                        this.saveToStorage();
-                    }
-                },
-
-                toggleSurveyOpenStatus() {
-                    this.currentControl.isSurveyOpen = !this.currentControl.isSurveyOpen;
-                    this.saveToStorage();
-                },
-
-                openAdminModal() {
-                    this.adminPassword = '';
-                    this.adminLoginError = '';
-                    this.showAdminModal = true;
-                },
-
-                loginAdmin() {
-                    if (this.adminPassword === '987654321') {
-                        this.currentUserType = 'admin';
-                        this.adminRole = 'full';
-                        this.showAdminModal = false;
-                        this.adminView = 'dashboard';
-                    } else if (this.adminPassword === '12345') {
-                        this.currentUserType = 'admin';
-                        this.adminRole = 'viewer';
-                        this.showAdminModal = false;
-                        this.adminView = 'dashboard';
-                    } else {
-                        this.adminLoginError = 'รหัสผ่านไม่ถูกต้อง';
-                    }
-                },
-
-                logout() {
-                    this.currentUserType = 'guest';
-                    this.loggedInStudent = null;
-                    this.adminRole = null;
-                    this.studentLoginInput = { id: '', hn: '' };
-                    this.$nextTick(() => {
-                        this.initGoogleSignIn();
-                    });
-                }
-            },
-            async mounted() {
-                this.loadFromStorage();
-                
-                const urlParams = new URLSearchParams(window.location.search);
-                if (urlParams.get('mode') === 'checkin') {
-                    this.currentUserType = 'checkin';
-                }
-
-                await this.fetchFromGoogleSheet();
-
-                this.$nextTick(() => {
-                    this.initGoogleSignIn();
-                });
-            }
-        }).mount('#app');
-    </script>
+    <!-- Control -->
+    <div v-else-if="tab==='control' && role==='full'" class="mt-4 grid md:grid-cols-2 gap-4">
+      <section class="glass p-5">
+        <h2 class="font-semibold mb-3">เพิ่มปีการศึกษาใหม่</h2>
+        <label class="lbl" for="ny">ปี พ.ศ. (4 หลัก)</label>
+        <div class="flex gap-2">
+          <input id="ny" class="inp" inputmode="numeric" maxlength="4" v-model.trim="newYear" placeholder="เช่น 2570" @keyup.enter="addYear">
+          <button class="btn btn-primary shrink-0" @click="addYear"><i class="fa-solid fa-plus"></i> เพิ่มปี</button>
+        </div>
+        <p class="text-xs mt-2" style="color:var(--muted)">ระบบจะเพิ่มคอลัมน์ของปีนั้นต่อท้ายใน Google Sheets อัตโนมัติ</p>
+      </section>
+      <section class="glass p-5">
+        <h2 class="font-semibold mb-3">เปิด-ปิดการรับสำรวจ</h2>
+        <div v-for="y in years" :key="y.year" class="flex items-center justify-between py-2 border-b border-violet-200/70 last:border-0">
+          <div><span class="font-medium">พ.ศ. {{ y.year }}</span>
+            <span v-if="y.year===activeYear" class="ml-2 text-xs px-2 py-0.5 rounded-full bg-violet-100 text-violet-700">ปีที่ใช้งาน</span></div>
+          <button role="switch" :aria-checked="y.open" class="relative w-14 h-8 rounded-full transition" :class="y.open?'bg-emerald-500':'bg-slate-400'" @click="toggleYear(y)">
+            <span class="absolute top-1 w-6 h-6 bg-white rounded-full transition-all" :style="{left: y.open?'28px':'4px'}"></span>
+            <span class="sr-only">{{ y.open?'เปิด':'ปิด' }}</span>
+          </button>
+        </div>
+      </section>
+    </div>
+
+    <!-- Spreadsheet table -->
+    <div v-else-if="tab==='table' && role==='full'" class="mt-4">
+      <div class="glass p-4">
+        <div class="flex flex-wrap gap-3 items-end">
+          <div><label class="lbl" for="tf-y">ชั้นปี</label>
+            <select id="tf-y" class="inp" v-model="flt.year"><option value="">ทั้งหมด</option><option v-for="y in 6" :key="y" :value="String(y)">ปี {{ y }}</option></select></div>
+          <div><label class="lbl" for="tf-c">ความประสงค์</label>
+            <select id="tf-c" class="inp" v-model="flt.choice"><option value="">ทั้งหมด</option><option>ประสงค์ฉีด</option><option>ไม่ประสงค์ฉีด</option><option>ยังไม่ระบุ</option></select></div>
+          <div><label class="lbl" for="tf-h">สถานะแถว</label>
+            <select id="tf-h" class="inp" v-model="flt.hidden"><option value="normal">ปกติ</option><option value="hidden">ซ่อน</option><option value="">ทั้งหมด</option></select></div>
+          <div class="flex-1 min-w-[180px]"><label class="lbl" for="tf-s">ค้นหาชื่อหรือรหัส</label>
+            <input id="tf-s" class="inp" v-model.trim="flt.q" placeholder="พิมพ์เพื่อค้นหา"></div>
+          <button class="btn btn-ghost" @click="addRow"><i class="fa-solid fa-plus"></i> เพิ่มแถว</button>
+          <button class="btn btn-primary" :disabled="!dirtyCount || saving" @click="saveDirty"><i class="fa-solid fa-floppy-disk"></i> บันทึก ({{ dirtyCount }})</button>
+        </div>
+        <p class="text-xs mt-2" style="color:var(--muted)">แก้ไขในช่องได้โดยตรง · คัดลอกหลายแถว/คอลัมน์จาก Excel แล้ววาง (Ctrl+V) ที่ช่องเริ่มต้น · แถวสีเหลืองคือยังไม่บันทึก · แสดง {{ tableRows.length }} แถว</p>
+      </div>
+      <div class="glass mt-3 overflow-auto" style="max-height:65vh">
+        <table class="sheet">
+          <thead><tr>
+            <th>#</th><th v-for="c in COLS" :key="c.k">{{ c.t }}</th><th>จัดการ</th>
+          </tr></thead>
+          <tbody>
+            <tr v-for="(s,ri) in tableRows" :key="s._key" :class="{dirty:s._dirty, hid:sv(s).hidden}">
+              <td class="px-2 text-center" style="color:var(--muted)">{{ ri+1 }}</td>
+              <td v-for="(c,ci) in COLS" :key="c.k">
+                <select v-if="c.sel" :value="getCell(s,c)" @change="setCell(s,c,$event.target.value)">
+                  <option v-for="o in c.sel" :key="o" :value="o">{{ o || '—' }}</option>
+                </select>
+                <input v-else :value="getCell(s,c)" :readonly="c.k==='id' && !s._new"
+                       :data-r="ri" :data-c="ci"
+                       @input="setCell(s,c,$event.target.value)" @paste="onPaste($event,ri,ci)">
+              </td>
+              <td class="px-2 whitespace-nowrap">
+                <button class="btn btn-ghost !p-1.5" :title="sv(s).hidden?'แสดงแถว':'ซ่อนแถว'" @click="toggleHide(s)"><i class="fa-solid" :class="sv(s).hidden?'fa-eye':'fa-eye-slash'"></i></button>
+                <button class="btn btn-danger !p-1.5" title="ลบแถว" @click="deleteRow(s)"><i class="fa-solid fa-trash"></i></button>
+              </td>
+            </tr>
+            <tr v-if="!tableRows.length"><td :colspan="COLS.length+2" class="p-6 text-center" style="color:var(--muted)">ไม่พบข้อมูลตามตัวกรอง</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- QR -->
+    <div v-else-if="tab==='qr' && role==='full'" class="mt-4 grid place-items-center">
+      <section class="glass p-6 text-center max-w-md w-full">
+        <h2 class="font-semibold text-lg">QR Code จุดเช็คอินรับวัคซีน</h2>
+        <p class="text-sm mb-4" style="color:var(--muted)">นักศึกษาสแกนแล้วกรอกรหัสนักศึกษาเพื่อบันทึกวันที่รับวัคซีนเป็นวันนี้</p>
+        <div class="inline-block p-4 bg-white rounded-2xl shadow"><div id="qrbox"></div></div>
+        <p class="text-xs break-all mt-3" style="color:var(--muted)">{{ checkinUrl }}</p>
+        <a class="btn btn-primary mt-4" :href="checkinUrl" target="_blank" rel="noopener"><i class="fa-solid fa-up-right-from-bracket"></i> เปิดหน้าเช็คอิน</a>
+      </section>
+    </div>
+  </div>
+
+  <div v-if="toast.msg" class="toast" :class="toast.type==='err'?'bg-rose-600':'bg-violet-700'" role="status">{{ toast.msg }}</div>
+</div>
+
+<script>
+/* ================= ตั้งค่า ================= */
+// 1) วาง Web app URL ที่ได้จากการ Deploy Code.gs
+const API_URL = 'https://script.google.com/macros/s/AKfycbw_4WFXKCj2hNzgHH5tS_G3A0Lg2_1o5YP4lOz1nFikfR_Jbvy_32pPITIYLn5Fqjzx/exec';
+// 2) (ไม่บังคับ) OAuth Client ID สำหรับ Google Sign-in (Web application) เพื่อเปิดใช้ปุ่มเข้าสู่ระบบด้วย @g.psu.ac.th
+const GOOGLE_CLIENT_ID = '521602206782-3qdkohme9nb00be4p0ou0t0c5g15hloe.apps.googleusercontent.com';
+const ADMIN_FULL_PW = '987654321';
+const ADMIN_VIEW_PW = '12345';
+const POLL_MS = 20000;
+
+const MONTHS = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+const PRIVS = ['สวัสดิการข้าราชการ','สิทธิ์บัตรทอง','ประกันสุขภาพส่วนบุคคล'];
+const VTYPES = ['สร้างภูมิ 3 เข็ม','กระตุ้นภูมิ 1 เข็ม'];
+const BASE = ['id','name','nickname','year','hn','privilege','privilegeHospital','lastVaccineDate','vaccineType','foodAllergy','drugAllergy','chronicDisease','phone'];
+
+const thaiToday = () => { const d = new Date(); return d.getDate()+'-'+MONTHS[d.getMonth()]+'-'+String((d.getFullYear()+543)%100).padStart(2,'0'); };
+const nowStamp = () => new Date().toLocaleString('th-TH', { dateStyle:'short', timeStyle:'medium', hour12:false });
+const dateOk = s => new RegExp('^(0?[1-9]|[12]\\d|3[01])-('+MONTHS.map(m=>m.replace(/\./g,'\\.')).join('|')+')-\\d{2}$').test(String(s).trim());
+const emptyHn = h => { h = String(h||'').trim(); return h === '' || h === '-'; };
+
+// ตรวจ "ไม่" ก่อน "ประสงค์" และ Auto-Repair จากจำนวนเข็ม (ตรงกับ Code.gs)
+function normDose(d){ const s=String(d||''); return s.indexOf('3')>=0?'3 เข็ม':(s.indexOf('1')>=0?'1 เข็ม':''); }
+function normChoice(c, dose){
+  const s = String(c||'').trim();
+  if (s) { if (s.indexOf('ไม่')>=0) return 'ไม่ประสงค์ฉีด'; if (s.indexOf('ประสงค์')>=0 || s.indexOf('ใช่')>=0) return 'ประสงค์ฉีด'; }
+  return normDose(dose) ? 'ประสงค์ฉีด' : 'ยังไม่ระบุ';
+}
+
+const { createApp, ref, reactive, computed, onMounted, onBeforeUnmount, nextTick, watch } = Vue;
+
+createApp({
+  setup() {
+    const view = ref('loading');
+    const loadError = ref('');
+    const students = ref([]);
+    const years = ref([]);
+    const activeYear = ref(0);
+    const loginTab = ref('student');
+    const login = reactive({ id:'', hn:'', pw:'', err:'' });
+    const me = ref(null);
+    const role = ref('');
+    const tab = ref('dash');
+    const editing = ref(false);
+    const saving = ref(false);
+    const form = reactive({});
+    const newYear = ref('');
+    const flt = reactive({ year:'', choice:'', hidden:'normal', q:'' });
+    const kiosk = reactive({ id:'', err:'', busy:false, done:false, name:'', date:'' });
+    const toast = reactive({ msg:'', type:'ok' });
+    let toastT, pollT, keyN = 0, gsiT;
+
+    const CHOICES = [
+      { key:'b1', label:'ใช่ (กระตุ้น 1 เข็ม)', choice:'ประสงค์ฉีด', dose:'1 เข็ม', icon:'fa-syringe' },
+      { key:'b3', label:'ใช่ (สร้างภูมิ 3 เข็ม)', choice:'ประสงค์ฉีด', dose:'3 เข็ม', icon:'fa-shield-virus' },
+      { key:'no', label:'ไม่ประสงค์ฉีด', choice:'ไม่ประสงค์ฉีด', dose:'', icon:'fa-ban' }
+    ];
+    const COLS = [
+      { k:'id', t:'รหัสนักศึกษา' }, { k:'name', t:'ชื่อ-นามสกุล' }, { k:'nickname', t:'ชื่อเล่น' }, { k:'year', t:'ชั้นปี', num:true },
+      { k:'hn', t:'HN' }, { k:'privilege', t:'สิทธิ์การรักษา' }, { k:'privilegeHospital', t:'รพ.ต้นสิทธิ์' },
+      { k:'lastVaccineDate', t:'วัคซีนเข็มล่าสุด' }, { k:'vaccineType', t:'รูปแบบเดิม' }, { k:'foodAllergy', t:'แพ้อาหาร' },
+      { k:'drugAllergy', t:'แพ้ยา' }, { k:'chronicDisease', t:'โรคประจำตัว' }, { k:'phone', t:'เบอร์โทร' },
+      { k:'vaccineChoice', t:'ความประสงค์', sv:true, sel:['','ประสงค์ฉีด','ไม่ประสงค์ฉีด','ยังไม่ระบุ'] },
+      { k:'doseType', t:'จำนวนเข็ม', sv:true, sel:['','1 เข็ม','3 เข็ม'] }
+    ];
+
+    const say = (msg, type='ok') => { toast.msg = msg; toast.type = type; clearTimeout(toastT); toastT = setTimeout(()=>toast.msg='', 3200); };
+
+    /* ---------- API ---------- */
+    async function post(payload) {
+      await fetch(API_URL, { method:'POST', mode:'no-cors', headers:{ 'Content-Type':'text/plain;charset=utf-8' }, body: JSON.stringify(payload) });
+    }
+
+    function ensureSv(s) {
+      if (!s.surveys) s.surveys = {};
+      years.value.forEach(y => { if (!s.surveys[y.year]) s.surveys[y.year] = { vaccineChoice:'ยังไม่ระบุ', doseType:'', timestamp:'', hidden:false }; });
+      return s;
+    }
+    const sv = s => { if (!s.surveys) s.surveys = {}; return s.surveys[activeYear.value] || (s.surveys[activeYear.value] = { vaccineChoice:'ยังไม่ระบุ', doseType:'', timestamp:'', hidden:false }); };
+
+    async function load(first=false) {
+      try {
+        const r = await fetch(API_URL + '?action=getData&_=' + Date.now());
+        const d = await r.json();
+        if (!d.ok) throw new Error(d.error || 'โหลดข้อมูลไม่สำเร็จ');
+        years.value = d.years;
+        if (first || view.value === 'student' || view.value === 'kiosk' || view.value === 'login') activeYear.value = d.activeYear;
+        const keepDirty = students.value.filter(s => s._dirty || s._new);
+        const fresh = d.students.map(s => { s._key = ++keyN; s._dirty = false; s._new = false; return ensureSv(s); });
+        if (keepDirty.length) {
+          keepDirty.forEach(k => { const i = fresh.findIndex(f => f.id === k.id); if (i >= 0) fresh[i] = k; else fresh.push(k); });
+        }
+        students.value = fresh;
+        if (me.value) { const m = students.value.find(s => s.id === me.value.id); if (m && !editing.value) me.value = m; }
+        if (view.value === 'loading') view.value = routeStart();
+        loadError.value = '';
+      } catch (e) {
+        if (view.value === 'loading') loadError.value = 'เชื่อมต่อฐานข้อมูลไม่ได้: ' + e.message + ' (ตรวจสอบ API_URL และการ Deploy)';
+      }
+    }
+    function routeStart() {
+      if (new URLSearchParams(location.search).get('mode') === 'checkin') return 'kiosk';
+      try {
+        const s = JSON.parse(localStorage.getItem('rabies-session') || 'null');
+        if (s && s.type === 'admin') { role.value = s.role; return 'admin'; }
+        if (s && s.type === 'student') { const m = students.value.find(x => x.id === s.id); if (m) { openStudent(m); return 'student'; } }
+      } catch (e) {}
+      return 'login';
+    }
+    const saveSession = o => { try { localStorage.setItem('rabies-session', JSON.stringify(o)); } catch (e) {} };
+
+    /* ---------- Login ---------- */
+    function studentLogin() {
+      login.err = '';
+      const id = login.id.trim();
+      if (!/^\d{10}$/.test(id)) { login.err = 'กรุณากรอกรหัสนักศึกษา 10 หลัก'; return; }
+      const s = students.value.find(x => x.id === id);
+      if (!s) { login.err = 'ไม่พบรหัสนักศึกษานี้ในฐานข้อมูล'; return; }
+      const dbHnEmpty = emptyHn(s.hn);
+      if (Number(s.year) === 1 && dbHnEmpty) {
+        // ข้อยกเว้นชั้นปี 1: ยังไม่มี HN ใช้รหัสนักศึกษาอย่างเดียวได้
+        return enterStudent(s);
+      }
+      if (dbHnEmpty || String(s.hn).trim() !== login.hn.trim()) { login.err = 'เลข HN ไม่ตรงกับฐานข้อมูล'; return; }
+      enterStudent(s);
+    }
+    function enterStudent(s) { openStudent(s); saveSession({ type:'student', id:s.id }); view.value = 'student'; }
+    function openStudent(s) { me.value = s; Object.assign(form, JSON.parse(JSON.stringify(pick(s)))); editing.value = false; }
+    const pick = s => { const o = {}; BASE.forEach(k => o[k] = s[k] ?? (k==='year'?0:'')); return o; };
+
+    function onGoogle(resp) {
+      try {
+        const p = JSON.parse(decodeURIComponent(escape(atob(resp.credential.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')))));
+        const email = String(p.email || '').toLowerCase();
+        if (!email.endsWith('@g.psu.ac.th')) { login.err = 'กรุณาใช้อีเมล @g.psu.ac.th'; return; }
+        const id = email.split('@')[0];
+        if (!/^\d{10}$/.test(id)) { login.err = 'อีเมลนี้ไม่มีรหัสนักศึกษา 10 หลัก'; return; }
+        const s = students.value.find(x => x.id === id);
+        if (!s) { login.err = 'ไม่พบรหัสนักศึกษา ' + id + ' ในฐานข้อมูล'; return; }
+        enterStudent(s);
+      } catch (e) { login.err = 'เข้าสู่ระบบด้วย Google ไม่สำเร็จ'; }
+    }
+    function setupGoogle() {
+      clearInterval(gsiT);
+      if (!GOOGLE_CLIENT_ID || view.value !== 'login' || loginTab.value !== 'student') return;
+      let n = 0;
+      gsiT = setInterval(() => {
+        const el = document.getElementById('gbtn');
+        if (window.google && google.accounts && el) {
+          clearInterval(gsiT);
+          google.accounts.id.initialize({ client_id: GOOGLE_CLIENT_ID, callback: onGoogle, hd: 'g.psu.ac.th' });
+          google.accounts.id.renderButton(el, { theme:'outline', size:'large', text:'signin_with', locale:'th', width:280 });
+        } else if (++n > 40) clearInterval(gsiT);
+      }, 250);
+    }
+    function setLoginTab(t) { loginTab.value = t; login.err = ''; nextTick(setupGoogle); }
+    watch(loginTab, () => { login.err = ''; nextTick(setupGoogle); });
+    watch(view, v => { if (v === 'login') nextTick(setupGoogle); });
+
+    function adminLogin() {
+      login.err = '';
+      if (login.pw === ADMIN_FULL_PW) role.value = 'full';
+      else if (login.pw === ADMIN_VIEW_PW) role.value = 'viewer';
+      else { login.err = 'รหัสผ่านไม่ถูกต้อง'; return; }
+      tab.value = 'dash'; login.pw = '';
+      saveSession({ type:'admin', role: role.value });
+      view.value = 'admin';
+    }
+    function logout() {
+      try { localStorage.removeItem('rabies-session'); } catch (e) {}
+      me.value = null; role.value = ''; editing.value = false; login.id = login.hn = login.pw = ''; login.err = '';
+      view.value = 'login'; load();
+    }
+
+    /* ---------- Student ---------- */
+    const surveyOpen = computed(() => { const y = years.value.find(y => y.year === activeYear.value); return !!(y && y.open); });
+    const mySurvey = computed(() => me.value ? sv(me.value) : {});
+    const complete = o => !!(String(o.name||'').trim() && Number(o.year) >= 1 && Number(o.year) <= 6 && String(o.nickname||'').trim() &&
+      !emptyHn(o.hn) && o.privilege && (o.privilege !== PRIVS[1] || String(o.privilegeHospital||'').trim()) &&
+      String(o.lastVaccineDate||'').trim() && o.vaccineType && String(o.phone||'').trim());
+    const profileComplete = computed(() => me.value ? complete(me.value) : false);
+    const canChoose = computed(() => profileComplete.value && surveyOpen.value && !editing.value);
+    const isSel = c => { const s = mySurvey.value; return s.vaccineChoice === c.choice && (c.choice === 'ไม่ประสงค์ฉีด' || s.doseType === c.dose); };
+
+    function startEdit() { Object.assign(form, JSON.parse(JSON.stringify(pick(me.value)))); editing.value = true; }
+    function cancelEdit() { Object.assign(form, JSON.parse(JSON.stringify(pick(me.value)))); editing.value = false; }
+    async function saveProfile() {
+      if (!complete(form)) { say('กรอกข้อมูลที่มี * ให้ครบก่อนบันทึก', 'err'); return; }
+      if (!dateOk(form.lastVaccineDate)) { say('รูปแบบวันที่ไม่ถูกต้อง ตัวอย่าง 9-เม.ย.-68', 'err'); return; }
+      if (form.privilege !== PRIVS[1]) form.privilegeHospital = '';
+      saving.value = true;
+      try {
+        await post({ action:'upsertRows', rows:[pick(form)] });
+        Object.assign(me.value, pick(form));
+        editing.value = false;
+        say('บันทึกข้อมูลเรียบร้อย');
+        setTimeout(load, 1500);
+      } catch (e) { say('บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง', 'err'); }
+      saving.value = false;
+    }
+    async function chooseVaccine(c) {
+      if (!canChoose.value) return;
+      saving.value = true;
+      const ts = nowStamp();
+      try {
+        await post({ action:'upsertRows', surveyYear: activeYear.value,
+          rows:[{ id: me.value.id, vaccineChoice: c.choice, doseType: c.dose, timestamp: ts }] });
+        Object.assign(sv(me.value), { vaccineChoice: c.choice, doseType: c.dose, timestamp: ts });
+        say('บันทึกความประสงค์เรียบร้อย');
+        setTimeout(load, 1500);
+      } catch (e) { say('บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง', 'err'); }
+      saving.value = false;
+    }
+
+    /* ---------- Kiosk ---------- */
+    async function doCheckin() {
+      kiosk.err = '';
+      if (!/^\d{10}$/.test(kiosk.id)) { kiosk.err = 'กรุณากรอกรหัสนักศึกษา 10 หลัก'; return; }
+      kiosk.busy = true;
+      await load();
+      const s = students.value.find(x => x.id === kiosk.id);
+      if (!s) { kiosk.err = 'ไม่พบรหัสนักศึกษานี้ในฐานข้อมูล'; kiosk.busy = false; return; }
+      try {
+        await post({ action:'checkin', id: s.id });
+        s.lastVaccineDate = thaiToday();
+        kiosk.name = s.name; kiosk.date = s.lastVaccineDate; kiosk.done = true;
+        setTimeout(kioskReset, 8000);
+      } catch (e) { kiosk.err = 'บันทึกไม่สำเร็จ ลองใหม่อีกครั้ง'; }
+      kiosk.busy = false;
+    }
+    function kioskReset() { kiosk.id = ''; kiosk.err = ''; kiosk.done = false; }
+
+    /* ---------- Admin: Dashboard ---------- */
+    const liveRows = computed(() => students.value.filter(s => !sv(s).hidden));
+    function stat(list) {
+      const r = { total:list.length, want:0, not:0, d1:0, d3:0 };
+      list.forEach(s => { const v = sv(s); const c = normChoice(v.vaccineChoice, v.doseType);
+        if (c === 'ประสงค์ฉีด') { r.want++; const d = normDose(v.doseType); if (d === '1 เข็ม') r.d1++; else if (d === '3 เข็ม') r.d3++; }
+        else if (c === 'ไม่ประสงค์ฉีด') r.not++; });
+      r.pct = r.total ? (r.want / r.total * 100).toFixed(1) : '0.0';
+      r.doses = r.d1 + r.d3 * 3;
+      return r;
+    }
+    const summary = computed(() => {
+      const rows = [1,2,3,4,5,6].map(y => Object.assign({ label:'ปี ' + y }, stat(liveRows.value.filter(s => Number(s.year) === y))));
+      return { rows, sum: stat(liveRows.value) };
+    });
+    const kpis = computed(() => { const t = summary.value.sum; const p = n => t.total ? (n / t.total * 100).toFixed(1) : '0.0';
+      return [
+        { label:'นักศึกษาทั้งหมด', value:t.total, unit:'คน', icon:'fa-users' },
+        { label:'ประสงค์ฉีดวัคซีน', value:t.want, unit:'คน', pct:p(t.want), icon:'fa-circle-check' },
+        { label:'ไม่ประสงค์ฉีด', value:t.not, unit:'คน', pct:p(t.not), icon:'fa-ban' },
+        { label:'ฉีดกระตุ้น 1 เข็ม', value:t.d1, unit:'คน', icon:'fa-syringe' },
+        { label:'ฉีดสร้างภูมิ 3 เข็ม', value:t.d3, unit:'คน', icon:'fa-shield-virus' }
+      ]; });
+
+    /* ---------- Admin: Control ---------- */
+    async function changeYear(v) {
+      activeYear.value = Number(v);
+      if (role.value === 'full') { try { await post({ action:'setActiveYear', year: Number(v) }); say('เปลี่ยนปีสำรวจเป็น ' + v); } catch (e) { say('เปลี่ยนปีไม่สำเร็จ', 'err'); } }
+    }
+    async function addYear() {
+      const y = Number(newYear.value);
+      if (!/^\d{4}$/.test(newYear.value) || y < 2500 || y > 2700) { say('กรอกปี พ.ศ. 4 หลัก เช่น 2570', 'err'); return; }
+      if (years.value.some(x => x.year === y)) { say('มีปีนี้ในระบบแล้ว', 'err'); return; }
+      try { await post({ action:'addYear', year: y });
+        years.value = years.value.concat({ year:y, open:true }).sort((a,b)=>a.year-b.year);
+        students.value.forEach(ensureSv); newYear.value = ''; say('เพิ่มปี ' + y + ' แล้ว'); }
+      catch (e) { say('เพิ่มปีไม่สำเร็จ', 'err'); }
+    }
+    async function toggleYear(y) {
+      const next = !y.open;
+      try { await post({ action:'toggleYear', year:y.year, open:next }); y.open = next; say((next?'เปิด':'ปิด') + 'รับสำรวจปี ' + y.year); }
+      catch (e) { say('บันทึกไม่สำเร็จ', 'err'); }
+    }
+
+    /* ---------- Admin: Spreadsheet ---------- */
+    const tableRows = computed(() => students.value.filter(s => {
+      if (flt.year && String(s.year) !== flt.year) return false;
+      const v = sv(s);
+      if (flt.choice && normChoice(v.vaccineChoice, v.doseType) !== flt.choice) return false;
+      if (flt.hidden === 'normal' && v.hidden) return false;
+      if (flt.hidden === 'hidden' && !v.hidden) return false;
+      if (flt.q) { const q = flt.q.toLowerCase(); if (!(String(s.name||'').toLowerCase().includes(q) || String(s.id).includes(q))) return false; }
+      return true;
+    }));
+    const dirtyCount = computed(() => students.value.filter(s => s._dirty).length);
+    const getCell = (s, c) => c.sv ? sv(s)[c.k] : (s[c.k] ?? '');
+    function setCell(s, c, v) {
+      if (c.sv) {
+        const o = sv(s); o[c.k] = v;
+        if (c.k === 'doseType') { o.doseType = normDose(v); if (o.doseType && (!o.vaccineChoice || o.vaccineChoice === 'ยังไม่ระบุ')) o.vaccineChoice = 'ประสงค์ฉีด'; }
+        else { o.vaccineChoice = v ? normChoice(v, '') : 'ยังไม่ระบุ'; if (o.vaccineChoice !== 'ประสงค์ฉีด') o.doseType = ''; }
+        o.timestamp = nowStamp();
+      } else s[c.k] = c.num ? (Number(v) || 0) : v;
+      s._dirty = true;
+    }
+    function onPaste(e, r0, c0) {
+      const text = (e.clipboardData || window.clipboardData).getData('text');
+      if (!/[\t\n]/.test(text)) return;                       // ข้อความช่องเดียววางตามปกติ
+      e.preventDefault();
+      const grid = text.replace(/\r/g, '').replace(/\n$/, '').split('\n').map(l => l.split('\t'));
+      const list = tableRows.value;
+      grid.forEach((cells, i) => {
+        let s = list[r0 + i];
+        if (!s) { s = newStudent(); students.value.push(s); }
+        cells.forEach((val, j) => { const c = COLS[c0 + j]; if (c && !(c.k === 'id' && !s._new)) setCell(s, c, val.trim()); });
+      });
+      say('วางข้อมูล ' + grid.length + ' แถว · กด "บันทึก" เพื่อส่งเข้า Google Sheets');
+    }
+    function newStudent() {
+      const s = { _key: ++keyN, _dirty:true, _new:true, surveys:{} }; BASE.forEach(k => s[k] = k === 'year' ? 0 : ''); return ensureSv(s);
+    }
+    function addRow() { const s = newStudent(); students.value.unshift(s); flt.hidden = 'normal'; flt.year = flt.choice = flt.q = ''; }
+    function toggleHide(s) { const v = sv(s); v.hidden = !v.hidden; s._dirty = true; }
+    async function deleteRow(s) {
+      if (!confirm('ลบข้อมูลของ ' + (s.name || s.id || 'แถวนี้') + ' ถาวร?')) return;
+      try { if (!s._new) await post({ action:'deleteStudent', id: s.id });
+        students.value = students.value.filter(x => x !== s); say('ลบแล้ว'); }
+      catch (e) { say('ลบไม่สำเร็จ', 'err'); }
+    }
+    async function saveDirty() {
+      const list = students.value.filter(s => s._dirty);
+      const bad = list.find(s => !/^\d{10}$/.test(String(s.id).trim()));
+      if (bad) { say('รหัสนักศึกษาต้องมี 10 หลักทุกแถวที่แก้ไข', 'err'); return; }
+      saving.value = true;
+      try {
+        const rows = list.map(s => { const v = sv(s); const o = pick(s); o.id = String(s.id).trim();
+          o.vaccineChoice = v.vaccineChoice === 'ยังไม่ระบุ' ? '' : v.vaccineChoice; o.doseType = v.doseType; o.timestamp = v.timestamp; o.hidden = !!v.hidden; return o; });
+        for (let i = 0; i < rows.length; i += 25) await post({ action:'upsertRows', surveyYear: activeYear.value, rows: rows.slice(i, i + 25) });
+        list.forEach(s => { s._dirty = false; s._new = false; });
+        say('บันทึก ' + rows.length + ' แถวแล้ว');
+        setTimeout(load, 2000);
+      } catch (e) { say('บันทึกไม่สำเร็จ', 'err'); }
+      saving.value = false;
+    }
+
+    /* ---------- QR ---------- */
+    const checkinUrl = computed(() => location.origin + location.pathname + '?mode=checkin');
+    function renderQR() {
+      nextTick(() => { const box = document.getElementById('qrbox'); if (!box) return; box.innerHTML = '';
+        new QRCode(box, { text: checkinUrl.value, width: 220, height: 220, colorDark:'#4c1d95', colorLight:'#ffffff', correctLevel: QRCode.CorrectLevel.M }); });
+    }
+
+    onMounted(() => {
+      load(true);
+      pollT = setInterval(() => {
+        if (document.hidden || editing.value || saving.value || dirtyCount.value) return;
+        if (view.value === 'admin' || view.value === 'student') load();
+      }, POLL_MS);
+    });
+    onBeforeUnmount(() => { clearInterval(pollT); clearInterval(gsiT); });
+
+    return { view, loadError, load, students, years, activeYear, loginTab, login, me, role, tab, editing, saving, form, newYear, flt, kiosk, toast,
+      CHOICES, COLS, PRIVS, VTYPES, GOOGLE_CLIENT_ID, setLoginTab, studentLogin, adminLogin, logout, surveyOpen, mySurvey, profileComplete, canChoose, isSel,
+      startEdit, cancelEdit, saveProfile, chooseVaccine, dateOk, doCheckin, kioskReset, summary, kpis, changeYear, addYear, toggleYear,
+      tableRows, dirtyCount, getCell, setCell, onPaste, addRow, toggleHide, deleteRow, saveDirty, sv, checkinUrl, renderQR };
+  }
+}).mount('#app');
+</script>
 </body>
 </html>
